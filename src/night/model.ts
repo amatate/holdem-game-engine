@@ -14,18 +14,35 @@ export const cast = {
 export type Who=keyof typeof cast;
 export const names=(w:Who)=>cast[w][0];
 export type Face=Who|'shen-smile'|'shen-regret'|'zhu-hurt'|'kai-shame'|'';
-export type Place='hotel'|'breakfast'|'room'|'side-room'|'tailor'|'backstage'|'bridge';
+export type Place='hotel'|'breakfast'|'room'|'side-room'|'tailor'|'backstage'|'bridge'|'supper'|'canteen'|'home';
 export type Choice=readonly [string,string];
-export type Beat={who:Who; words:string; move:boolean};
+export type Beat={who:Who; words:string; move:boolean; recalls?:boolean; aside?:boolean};
 export type Book={
  night:number; place:Place; where:string; goal:string; cash:number; debt:number; gifts:number;
- powers:boolean; used:number; watched:Partial<Record<Who,number>>;
- known:Who[]; notes:string[]; lines:string[]; games:{title:string;hands:number;net:number;cash:boolean}[];
+ powers:boolean; used:number; lastTell:Partial<Record<Who,'peek'|'read'|'swap'>>; watched:Partial<Record<Who,number>>;
+ known:Who[]; notes:string[]; lines:string[]; games:{title:string;hands:number;net:number;cash:boolean;roomWon?:boolean}[];
+ epilogue?:string;
 };
-export function newBook():Book{return {night:1,place:'hotel',where:'小满酒店',goal:'交班',cash:600,debt:0,gifts:0,powers:false,used:0,watched:{},known:[],notes:[],lines:[],games:[]}}
-export type Scene={kind:'scene';face:Face; text:string; speaker:string; choices:Choice[]; end?:string};
+export function newBook():Book{return {night:1,place:'hotel',where:'小满酒店',goal:'交班',cash:600,debt:0,gifts:0,powers:false,used:0,lastTell:{},watched:{},known:[],notes:[],lines:[],games:[]}}
+// A cut is presentation only. A listener can stay in frame without becoming
+// the person speaking or acquiring a journal entry.
+export type Direction={
+ art?:'home'|'cufflinks'|'curtain'|'bell'|'dove'|'hallway';
+ focus?:'phone'|'ledger'|'door'|'table'|'counter'|'fan'|'cuff'|'console'|'hat'|'window'|'street'|'hands';
+ hold?:Face;
+ pose?:'quiet'|'talk'|'close';
+ contact?:string;
+ channel?:'call'|'message'|'voice'|'group';
+ prop?:'video'|'card'|'card-back'|'sign'|'signature'|'map'|'cross'|'number'|'ticket'|'ticket-back'|'sleeve'|
+  'call-slip'|'order'|'memo'|'statement'|'case'|'alarm'|'music'|'shop';
+ mark?:'call'|'fold'|'raise'|'blank';
+ parts?:string[];
+};
+export type Scene={cut?:Direction;kind:'scene';face:Face; text:string; speaker:string; choices:Choice[]; end?:string};
 export type Table={
  kind:'table'; title:string; cash:boolean; limit:number; people:Who[]; view:TableView; legal:LegalActionSet|null;
+ lesson?:number; fair?:boolean;
+ roomGoal?:import('./table-goals.js').RoomProgress;
  abilities:AbilityPanel|null; current:number; result:HandResultSummary|null;
  choices:Choice[]; beat:Beat|null; log:string[]; frames:{view:TableView;active:number;label:string;effect:string;amount:number}[];
 };

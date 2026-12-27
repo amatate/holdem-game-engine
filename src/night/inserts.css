@@ -1,0 +1,191 @@
+/* Story close-ups. The bottom band is reserved for the reader's controls.
+   Keep the entire sheet in frame even with a long text panel on a phone. */
+.ws-ins {
+  position:absolute; inset:2% 0 clamp(21px,8%,46px);
+  pointer-events:none; user-select:none; display:grid; place-items:center;
+  font:500 min(5cqw,9.4cqh,24px)/1.25 var(--serif,serif);
+  --pen:"Kaiti SC","STKaiti","KaiTi","FangSong",var(--serif,serif);
+  --digits:"Menlo","Consolas","Liberation Mono",monospace;
+  --rule:1px solid #526d7585;
+  --blue:#294667;
+  --rust:#994735;
+}
+.ws-ins .ws-paper {
+  position:relative; display:grid; align-items:center; justify-items:center;
+  width:17.8em; height:7.6em; color:#392d32; padding:.7em;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 2px,#a47f5210 2px 3px),
+    repeating-linear-gradient(0deg,transparent 0 3px,#6a4b3a0e 3px 4px),
+    linear-gradient(111deg,#dbc198,#fff4d8 22%,#f8e8c5 80%,#e6cba2);
+  border:solid #9f8059; border-width:1px 1px 2px;
+  box-shadow:inset 0 2px #fffbeeaa, .09em .1em #6f4e43, .28em .38em #160f2287,0 .45em 1.1em #130f2199;
+  transform:rotate(-2deg);
+}
+.ws-ins .ws-scrawl {
+  display:block; width:3.1em; height:1.4em; background:var(--blue);
+  clip-path:polygon(0 62%,21% 30%,16% 76%,38% 8%,28% 71%,53% 17%,45% 75%,63% 37%,63% 64%,87% 5%,76% 75%,100% 54%,74% 85%,68% 82%,78% 34%,59% 87%,59% 58%,35% 97%,44% 47%,21% 96%,29% 42%,10% 94%,15% 48%);
+}
+.ws-ins s { position:relative; text-decoration:none }
+.ws-ins s::before,.ws-ins s::after {
+  content:""; position:absolute; left:-.08em; right:-.06em; top:42%;
+  height:max(2px,.115em); background:var(--blue); transform:rotate(-3deg);
+}
+.ws-ins s::after { top:59%; transform:rotate(1deg) }
+.ws-ins .ws-tel { display:flex; border-bottom:var(--rule) }
+.ws-ins .ws-tel i { transform:scaleY(.68) skew(-8deg) }
+.ws-ins .ws-tel i+i { transform:scale(-1,.64) translateX(.4em) }
+
+/* The salvaged letter, then the same worn letter in a phone photograph. */
+.ws-ins .ws-shop,.ws-ins .ws-sign {
+  background:none; border:none; box-shadow:none; width:7em; padding:0;
+  transform:rotate(-11deg);
+}
+.ws-ins .ws-sign {
+  background:linear-gradient(20deg,#2a1c32,#573954 46%,#1d1930);
+  border:.22em solid #1e1522; outline:1px solid #977e87;
+  box-shadow: .24em .3em #130e2085; border-radius:.45em;
+  transform:rotate(3deg);
+}
+.ws-ins .ws-letter {
+  font:1000 6.4em/1 system-ui,sans-serif; color:#cf483b;
+  text-shadow:0 -.025em #ffab76,.025em 0 #641c24,.035em .03em #8e2d29,.064em .065em #441c25,.08em .085em #281526;
+  filter:drop-shadow(.07em .08em .02em #100c1baa);
+}
+.ws-ins .ws-sign b { font-size:5em; transform:rotate(-11deg) }
+
+/* One card with three different interventions. */
+.ws-ins .ws-card {
+  grid-template-columns:2fr 3fr; border-left:.86em solid var(--rust);
+  background-color:#eee5d3;
+}
+.ws-ins .ws-card b {
+  grid-row:span 2; color:var(--rust); font-size:1.45em; letter-spacing:.08em;
+  padding:.22em .34em; border:3px double;
+}
+.ws-ins .ws-card span:first-of-type { font-size:1.35em; font-weight:700; letter-spacing:.28em }
+.ws-ins :is(.ws-card-back,.ws-cross,.ws-map) { transform:rotate(1.8deg); white-space:nowrap }
+.ws-ins strong { font-weight:900; color:#8f2919; font-size:1.1em }
+.ws-ins .ws-map { overflow:hidden; font-family:var(--pen); }
+.ws-ins .ws-map b { color:var(--blue); font-size:1.45em; transform:rotate(-5deg) }
+.ws-ins .ws-address { font-family:var(--serif,serif) }
+.ws-ins .ws-bend {
+  position:absolute; top:16%; left:15%; width:90%; height:63%;
+  border:solid var(--blue); border-width:.15em 0 0 .14em;
+  transform:rotate(4deg) skew(-12deg); border-radius:10% 0 0;
+}
+.ws-ins .ws-bend::after {
+  content:""; position:absolute; top:-.56em; right:1.4em;
+  width:.9em; height:.9em; border:solid var(--blue); border-width:.15em .14em 0 0;
+  transform:rotate(45deg);
+}
+.ws-ins .ws-number,.ws-ins .ws-music {
+  height:5em; width:15em; font-family:var(--pen); color:var(--blue); transform:rotate(-4deg);
+}
+.ws-ins .ws-number { grid-template-columns:auto auto }
+.ws-ins .ws-number b { font-size:1.22em; transform:rotate(-4deg) }
+.ws-ins .ws-number::before,.ws-ins .ws-music::before {
+  content:""; position:absolute; width:4.3em; height:1em; top:-.52em;
+  background:#dcc791cb; transform:rotate(5deg); border-bottom:1px solid #79655062;
+}
+.ws-ins .ws-music b { font-size:2.05em; letter-spacing:.4em; text-indent:.4em; color:#2e2524 }
+
+/* Rule lines and empty cells are part of the story. */
+.ws-ins :is(.ws-signature,.ws-call-slip,.ws-sleeve) {
+  grid-template-columns:2fr 3fr; color:#354957; align-items:stretch; justify-items:stretch;
+}
+.ws-ins .ws-signature { grid-template-columns:1fr 1fr; padding:1.1em; font-family:var(--pen) }
+.ws-ins :is(.ws-signature,.ws-call-slip,.ws-sleeve) span {
+  border-bottom:var(--rule); display:grid; place-items:center;
+}
+.ws-ins :is(.ws-signature,.ws-call-slip) span:nth-of-type(odd),.ws-ins .ws-sleeve span:first-of-type { border-right:var(--rule) }
+.ws-ins .ws-signature span:last-child i { transform:rotate(-10deg) skewX(18deg) scaleX(-1.2) }
+.ws-ins :is(.ws-call-slip,.ws-sleeve) b {
+  grid-column:1/-1; text-align:center; border-bottom:3px double; letter-spacing:.24em;
+}
+.ws-ins .ws-call-slip span:nth-of-type(3) { font:bold 1.33em var(--digits) }
+.ws-ins .ws-sleeve span.ws-measure {
+  display:flex; justify-content:space-evenly; font:italic 1.8em var(--digits); color:var(--blue);
+}
+.ws-ins .ws-measure s { color:#655452 }
+.ws-ins .ws-measure s::after { display:none }
+
+/* Chalk-box ticket. Marks are fixed by the choice, never by a hand result. */
+.ws-ins :is(.ws-ticket,.ws-ticket-back,.ws-order,.ws-case) {
+  border-width:0 .16em; border-style:dashed; border-color:#8b644b;
+  box-shadow:inset 0 0 1.1em #a2704e58,.24em .32em #100b1d82;
+}
+.ws-ins .ws-ticket {
+  grid-template-columns:repeat(3,1fr); gap:.24em; font-family:var(--pen);
+}
+.ws-ins .ws-box {
+  position:relative; width:100%; height:3.8em; display:grid; justify-items:center;
+  align-items:start; padding-top:.65em; border:max(1px,.08em) solid #6c5d50;
+}
+.ws-ins .ws-box:first-child { transform:rotate(-2deg) }
+.ws-ins .ws-box:last-child { transform:rotate(1.5deg) }
+.ws-ins :is(.ws-call,.ws-fold,.ws-raise)::after {
+  content:""; position:absolute; border:.14em solid #374153;
+}
+.ws-ins .ws-call::after {
+  top:1.8em; width:.48em; height:1.1em; transform:rotate(37deg) skew(-8deg);
+  border-width:0 .16em .14em 0;
+}
+.ws-ins .ws-fold::after { width:2.1em; height:1.65em; top:.28em; border-radius:50%; transform:rotate(-19deg) }
+.ws-ins .ws-raise::after { top:2em; width:3.4em; border-width:.14em 0 0; transform:rotate(-4deg) }
+.ws-ins .ws-ticket-back b { font-size:1.42em; letter-spacing:.25em; color:#844137; border:3px double; padding:.3em .4em .3em .65em }
+.ws-ins .ws-order { color:#763d33; width:13em }
+.ws-ins .ws-order b { padding:.2em 1em; letter-spacing:.22em; border-bottom:3px double }
+.ws-ins .ws-order span { font:700 1.7em var(--digits) }
+.ws-ins .ws-case { width:13em; height:5.2em; border-left:1.2em solid #875148; transform:rotate(3deg) }
+.ws-ins .ws-case b { font:bold 2.3em var(--digits); letter-spacing:.07em }
+.ws-ins .ws-case::before { content:""; position:absolute; left:.46em; width:.62em; height:.62em; border-radius:50%; background:#2b2032; box-shadow:0 0 0 .13em #b89f72 }
+
+.ws-ins .ws-memo {
+  background:repeating-linear-gradient(0deg,#94554220 0 1px, transparent 1px 1.55em),linear-gradient(96deg,#dfb794,#ffe4be);
+  font-family:var(--pen); color:var(--blue);
+}
+.ws-ins .ws-memo b,.ws-ins .ws-statement b { font-size:1.24em; letter-spacing:.24em }
+.ws-ins .ws-mistake { display:flex; align-items:center; gap:.12em; transform:rotate(-4deg) }
+.ws-ins .ws-mistake s i { width:1.2em; opacity:.68 }
+.ws-ins .ws-mistake s::before,.ws-ins .ws-mistake s::after { transform:rotate(-19deg) }
+.ws-ins .ws-statement { transform:rotate(.8deg); background:linear-gradient(98deg,#dbd6c5,#fffbed 34%,#f1ecdd) }
+.ws-ins .ws-statement span { font-size:.91em }
+.ws-ins .ws-line { width:5.2em; border-bottom:1px solid; justify-self:end; margin-right:1em }
+
+.ws-ins .ws-alarm {
+  width:13.4em; height:5.8em; grid-template-columns:1fr 3fr;
+  background:repeating-linear-gradient(0deg,#18112599 0 1px,transparent 1px 4px),#292335;
+  color:#ffcc8c; border:.28em solid #201a2b; border-radius:.65em;
+  outline:2px solid #93828a; box-shadow:.2em .38em #0b0915a6;
+}
+.ws-ins .ws-alarm b { font:700 2.48em var(--digits); text-shadow:0 0 .26em #e4784055 }
+.ws-ins .ws-clock { position:relative; width:1.9em; height:1.9em; border:.16em solid; border-radius:50% }
+.ws-ins .ws-clock::before,.ws-ins .ws-clock::after { content:""; position:absolute; left:47%; top:10%; background:currentColor; width:.13em; height:43% }
+.ws-ins .ws-clock::after { top:50%; height:31%; transform-origin:50% 0; transform:rotate(30deg) }
+
+@container (max-height:180px) {
+  .ws-ins { font-size:min(5cqw,11cqh); inset:2px 0 21px }
+  .ws-ins .ws-paper { height:6em; padding:.36em }
+  .ws-ins .ws-letter { font-size:4.9em }
+  .ws-ins .ws-sign b { font-size:4.1em }
+  .ws-ins .ws-number,.ws-ins .ws-music { height:4em }
+  .ws-ins .ws-statement span { font-size:1em }
+}
+
+.ws-ins .ws-video{
+  transform:none;border:.26em solid #100f19;border-radius:.56em;outline:2px solid #968a92;
+  padding:.6em .9em;color:#fff3d9;grid-template-rows:1fr 2fr 1fr;
+  font:600 1em/1 var(--font,sans-serif);height:8.7em;
+  background:linear-gradient(#0c131faa,transparent 36%,transparent 65%,#0c131fac),repeating-linear-gradient(0deg,#164443,#164443 1px,#1e4f4d 2px,#1e4f4d 4px);
+  box-shadow:0 .2em #302734,0 .5em 1em #090a19a8;
+}
+.ws-video>div{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:.85em}
+.ws-video b{color:#ffdc8d;font:700 .96em var(--digits)}
+.ws-video i{font:700 1em/1.45 var(--digits);font-style:normal;background:#ffefc9;color:#211a30;display:inline-block;width:1.7em;text-align:center;box-shadow:0 2px #8d765b}
+.ws-video .ws-hot{color:#a32537}
+.ws-video .ws-rail{font-size:1.16em;justify-content:center;gap:.38em}
+.ws-video .ws-rail i{width:1.9em;line-height:2.45}
+@container (max-height:210px){
+ .ws-ins .ws-video{height:6.3em;padding:.18em .6em}
+ .ws-video .ws-rail i{line-height:1.85}
+}

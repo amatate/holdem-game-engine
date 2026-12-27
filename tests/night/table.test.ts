@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { accepts, newBook, type Book, type Table, type Who } from '../../src/night/model.js';
+import { felt } from '../../src/night/felt.js';
 import { sit, type Memory } from '../../src/night/table.js';
 
 function fixture(people:Who[]=['kai'], options:Partial<Parameters<typeof sit>[3]>={}, book:Partial<Book>={}, memory:Memory=new Map()) {
@@ -69,10 +70,23 @@ describe('白衬衫 · 实际牌桌',()=>{
     const {step,b}=fixture(['shen'],{fair},{powers,gifts:1});
     const t=await step();
     expect(t.abilities).toBeNull();
+    expect(felt(t,b)).not.toContain('ft-watch');
+    if(fair&&powers)expect(felt(t,b)).toContain('纯德州');
     expect(accepts(t,'hide:swap:0')).toBe(false);
     expect(accepts(t,'peek:1')).toBe(false);
     await expect(step('hide:swap:0')).rejects.toThrow();
     expect([b.used,b.gifts,b.watched]).toEqual([0,1,{}]);
+  });
+  it('掩护只记在自己身上，不把声响当成对手指认',async()=>{
+    const {step,b}=fixture(['su','kai'],{cash:true},{gifts:2});
+    const start=await step();
+    const covered=await step(choose(start,'hide:swap:0'));
+    expect(covered.beat?.aside).toBe(true);
+    expect(covered.log.at(-1)).toMatch(/^掩护 · /);
+    expect(b.watched).toEqual({});
+    const html=felt(covered,b);
+    expect(html).toContain('<strong>掩护</strong>');
+    expect(html).not.toContain('ft-lit-seat');
   });
   it('起疑到三格封锁剩余技能，不能伪造响纸命令',async()=>{
     const {step,b}=fixture(['kai'],{},{watched:{kai:2},gifts:1});

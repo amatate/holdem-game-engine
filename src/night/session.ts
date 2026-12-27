@@ -1,25 +1,31 @@
 import { accepts, newBook, type Page, type Shot } from './model.js';
 import { chapter } from './story.js';
+import { valid, type Save } from './storage.js';
+export { valid, type Save, type SaveSchema } from './storage.js';
 
-export interface Save {schema:'white-shirt/1'; seed:string; keys:string[]; label:string}
-export function valid(value:unknown):value is Save{
- if(!value||typeof value!=='object')return false;
- const v=value as Partial<Save>;
- return v.schema==='white-shirt/1'&&typeof v.seed==='string'&&/^[a-zA-Z0-9-]{1,72}$/.test(v.seed)&&
- Array.isArray(v.keys)&&v.keys.length<=5000&&Array.from(v.keys).every(k=>typeof k==='string'&&/^[a-zA-Z0-9:-]{1,42}$/.test(k))&&
- typeof v.label==='string'&&v.label.length<160;
-}
-export async function open(save:Save){
+export async function open(
+ save:Save,
+ onProgress?:(count:number)=>void,
+ beforeStep?:(shot:Shot,key:string)=>void,
+){
  if(!valid(save))throw Error('格式不符');
- const book=newBook(),it=chapter(book,save.seed);
+ // Capture validated inputs before yielding to a loading or journal callback.
+ const keys=save.keys.slice();
+ const book=newBook(),it=chapter(book,save.seed,save.schema);
  let page:Page;let started=false;
  async function step(key?:string){
   if(started&&(key===undefined||!accepts(page,key)))throw Error('此处不能这样做');
+  // This is a read-only observation of a live book; retain only the fields needed.
+  if(key!==undefined)beforeStep?.({page,book},key);
   const next=key===undefined?await it.next():await it.next(key);
   if(next.done)throw Error('已结束');
   page=next.value;started=true;
  }
  await step();
- for(const key of save.keys)await step(key);
+ let count=0;
+ for(const key of keys){
+  await step(key);count++;
+  if(keys.length>30&&count%20===0)onProgress?.(count);
+ }
  return {step,snapshot():Shot{return {page,book}}};
 }

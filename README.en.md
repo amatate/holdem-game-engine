@@ -8,6 +8,12 @@ A TypeScript No-Limit Texas Hold'em engine with a playable, pixel-art single-pla
 
 No download, account, or API key. Virtual chips only: no deposits, withdrawals, or real-money betting. This is a single-player prototype, not online multiplayer.
 
+## [White Shirt · mobile story (Chinese)](https://amatate.github.io/holdem-game-engine/night/)
+
+Play a week at the Xiaoman Hotel. Learn with Mo, play straight or try three optional cufflink tricks, and discover how opponents remember your decisions. Review hands, compare kickers, and trace side pots. New journeys can unlock an extra story with Kai, Shen or Zhu depending on the ending.
+
+The chapter uses three local browser slots with export and import. Older saves follow their original path. Use an empty slot to try the new branches. The classic lobby and its stories have separate progress.
+
 ## Two volumes, twelve nights
 
 Continue from a saved Volume One ending into **After the Table Breaks**, Nights 7–12. The old room must be handed back; earlier decisions, your wallet and unresolved promises carry forward. Choosing to leave the old group does not force a reunion.

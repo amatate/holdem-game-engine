@@ -1,6 +1,7 @@
-import { names, roads, categories, sign, type Book, type Table, type Who } from './model.js';
+import { names, roads, categories, sign, type Beat, type Book, type Table, type Who } from './model.js';
 import type { Card } from '../core/types.js';
 import type { TableView } from '../web/protocol.js';
+import { shortResult } from './showdown.js';
 import { renderChipPile } from '../web/chips.js';
 
 type Frame=Table['frames'][number];
@@ -25,25 +26,39 @@ function meter(b:Book,w:Who){
  const n=b.watched[w]??0;
  return `<span class="ft-watch" role="img" aria-label="起疑 ${n} 格">${[1,2,3].map(at=>at<=n?'<i class="ft-lit"></i>':'<i></i>').join('')}</span>`;
 }
+// The director gets the public gesture/line and suspicion meter. A paid pot
+// is not a final win: side pots, refunds and split awards are still possible.
+function portrait(w:Who,beat:Beat|null,watch:number,net?:number){
+ const pose=net!==undefined?(net>0?'win':net<0?'loss':'rest'):
+   watch>=3?'blocked':watch>=2||watch>0&&beat?.move?'alert':
+   beat?.move?'gesture':beat?'talk':'rest';
+ const wary=pose==='alert'||pose==='blocked';
+ const image=w==='kai'?(wary?'kai-alert':pose==='loss'?'kai-shame':w):
+   w==='shen'?(pose==='win'?'shen-smile':pose==='loss'?'shen-regret':w):
+   w==='zhu'&&(pose==='loss'||wary)?'zhu-hurt':w;
+ const format=w==='shen'?'full':w==='zhu'||image!==w?'bust':'strip';
+ return `<span class="ft-art ft-${format} ft-pose-${pose}"><img alt="" draggable="false" src="./art/${image}.webp"></span>`;
+}
 function rival(w:Who,index:number,v:TableView,t:Table,b:Book,frame?:Frame){
  const i=index+1,s=v.seats[i]!;
  const outcome=!frame?t.result?.seats.find(r=>r.seatIndex===i):undefined;
- const current=frame?frame.active===i:t.beat?.who===w;
- const happy=!!outcome&&outcome.net>0, sad=!!outcome&&outcome.net<0;
- const image=w==='shen'?(happy?'shen-smile':sad?'shen-regret':w):
-   w==='kai'&&sad?'kai-shame':w==='zhu'&&sad?'zhu-hurt':w;
- const atlas=['kai','mo','lin','su'].includes(image);
+ const beat=!frame&&!outcome&&t.beat?.who===w&&!t.beat.aside?t.beat:null;
+ const current=frame?frame.active===i:!!beat;
  const out=s.status==='eliminated'&&!s.cards&&!outcome?.invested;
  const fold=s.status==='folded';
+ const watch=!out&&b.powers&&!t.fair?b.watched[w]??0:0;
+ // Folded players can still notice the cuff. Losing a folded blind doesn't
+ // warrant a full defeat pose on every hand.
+ const art=portrait(w,beat,watch,fold&&outcome?0:outcome?.net);
  const status=out?'已离桌':outcome?
   (outcome.category?categories[outcome.category]:fold?'弃牌':outcome.potWon?'收池':'本手')+' '+sign(outcome.net):
-  fold?'弃牌':s.status==='all-in'?'全下 · '+s.committedHand:s.lastAction.replace(/(跟注|加注|下注) \d+ · 到 /,'$1至 ')||'等待';
+  fold?'弃牌':s.status==='all-in'?(s.committedStreet?'全下到 '+s.committedStreet:'已全下'):s.lastAction.replace(/(跟注|加注|下注) \d+ · 到 /,'$1至 ')||'等待';
  const playerCards=s.cards??outcome?.holeCards??[];
- return `<button type="button" ${frame?'disabled':'data-ui="person:'+w+'"'} class="ft-seat${out||fold?' ft-fade':''}${current?' ft-lit-seat':''}">
-   <span class="ft-art${atlas?' ft-strip':''}${happy||current?' ft-live':''}"><img alt="" draggable="false" src="./art/${image}.webp"></span>
+ return `<button type="button" ${frame?'disabled':'data-ui="person:'+w+'"'} class="ft-seat${out||fold&&!beat?' ft-fade':''}${current?' ft-lit-seat':''}">
+   ${art}
    <span class="ft-badge">
     <span class="ft-pocket" aria-label="${playerCards.length?'亮牌':out||fold?'无明牌':'底牌未公开'}">${out||fold?'':cards(playerCards,2,true)}</span>
-    <span class="ft-details"><span class="ft-name">${names(w)} ${meter(b,w)}<b>${s.stack}</b></span>
+    <span class="ft-details"><span class="ft-name">${names(w)} ${t.fair?'':meter(b,w)}<b>${s.stack}</b></span>
      <span class="ft-stat"><span>${position(v,i)}</span> ${status}</span></span>
    </span>
   </button>`;
@@ -57,22 +72,25 @@ function secrets(t:Table){
  }).join('　');
 }
 function controls(t:Table,b:Book,frame?:Frame){
- const h=t.view.seats[0]!;
  if(frame)return `<div class="ft-footer ft-progress"><div class="ft-text">${frame.label}</div>${btn('skip','跳过 ›','quiet')}</div>`;
+ const h=t.view.seats[0]!;
  const options=new Map(t.choices);
+ if(t.roomGoal?.won)options.set('leave','拿下包间');
  const action=(id:string,css='')=>options.has(id)?btn(id,options.get(id)!,css,true):'';
  if(t.result){
   const winners=t.result.seats.filter(s=>s.potWon>0).map(r=>(r.seatIndex?names(t.people[r.seatIndex-1]!):'你')+' '+r.potWon);
   const recap=btn('review','明细','quiet');
   return `<div class="ft-footer"><div class="ft-tools"><span class="ft-text">收池　${winners.join(' · ')}</span>${recap}</div>
-   <div class="ft-acts">${action('leave',options.has('next')?'quiet':'gold')}${action('next','gold')}</div></div>`;
+   <div class="ft-acts">${action('retry')}${action('leave',options.has('next')&&!t.roomGoal?.won?'quiet':'gold')}${action('next',t.roomGoal?.won?'quiet':'gold')}</div></div>`;
  }
  const legal=t.legal!;
  const chat=t.choices.some(([id])=>id.startsWith('talk:'));
  const can=t.choices.some(([id])=>/^(?:peek|read|swap):/.test(id));
  const watched=t.people.some((w,i)=>t.view.seats[i+1]?.status!=='eliminated'&&(b.watched[w]??0)>=3);
- const info=legal.call?'跟后余 '+(h.stack-legal.call.pay):'免费过牌';
- const alt=legal.raiseTo?btn('raise',t.current?'加注':'下注','ft-raise'):action('allIn','ft-raise');
+ const info=legal.call?.isAllIn?'全下到 '+legal.call.to:legal.call?'跟后余 '+(h.stack-legal.call.pay):'免费过牌';
+ const range=legal.raiseTo;
+ const alt=range&&range.min<range.max?btn('raise',t.current?'加注':'下注','ft-raise'):
+  options.has('allIn')?btn('allIn','全下 '+h.stack,'ft-raise',true):'';
  const privateLine=secrets(t);
  return `<div class="ft-footer">
    ${privateLine?`<div class="ft-secret" role="status">◆ 仅你可见　${privateLine}</div>`:''}
@@ -80,19 +98,20 @@ function controls(t:Table,b:Book,frame?:Frame){
     <span class="ft-text">${info}</span>
     ${t.abilities?btn('ability',can?'✦ 暗手':watched?'被盯住':t.abilities.usedThisDecision?'已用暗手':'暗手耗尽','quiet ft-magic'+(can?'':' ft-spent')):''}
     ${chat?btn('chat','搭话','quiet'):''}
-    ${btn('review','记录','quiet')}${btn('guide','?','quiet ft-guide')}
+    ${btn('review','记录','quiet')}${btn('lesson','看牌型','quiet ft-coach')}
    </div>
    <div class="ft-acts">${action('fold','ft-fold')}${action('check','gold')}${action('call','gold')}${alt}</div>
   </div>`;
 }
 function speech(t:Table,v:TableView,frame?:Frame){
  const beat=frame?null:t.beat;
+ if(beat?.aside)return `<div class="ft-talk ft-silence" aria-live="polite"><strong>掩护</strong><span>${beat.words}</span></div>`;
  const index=beat?t.people.indexOf(beat.who):-1;
  const x=t.people.length===1?'center':index===0?'left':'right';
  if(beat)return `<div class="ft-talk ft-${x}${beat.move?' ft-emote':''}" aria-live="polite"><strong>${beat.move?'观察':names(beat.who)}</strong><span>${beat.move?beat.words:'「'+beat.words+'」'}</span></div>`;
  const mine=frame?null:t.result?.seats.find(r=>r.seatIndex===0);
  const last=v.log.at(-1);
- const recap=mine?.bestFive?.length?'最佳五张　'+mine.bestFive.map(c=>pip(c)+suit[c.suit]).join(' '):mine?'未摊开的牌仍然保密。':'';
+ const recap=mine&&t.result?shortResult(t.result,t.people):'';
  return `<div class="ft-talk ft-silence"><strong>${frame?'牌桌':mine?'本手':'轮到你'}</strong><span>${frame?roads[v.street]+'　·　'+t.title:recap||last||'轮到你行动'}</span></div>`;
 }
 
@@ -112,7 +131,7 @@ export function felt(t:Table,b:Book,frame?:Frame):string{
  return `<section class="nt-felt${alone?' ft-duel':''}" aria-label="${t.title}">
   <div class="ft-studio">
    <img class="ft-backdrop" src="./art/${b.place}.webp" alt="">
-   <div class="ft-hud"><span>第 ${v.handNumber} / ${t.limit} 手</span><b>${result?'已结算':roads[v.street]}</b><span>${t.cash?'现金局':'练习'} · ${v.smallBlind}/${v.bigBlind}</span></div>
+   <div class="ft-hud"><span>${t.lesson?'第 '+t.lesson+' 次教学':'第 '+v.handNumber+' / '+t.limit+' 手'}</span><b>${result?'已结算':roads[v.street]}</b><span>${t.lesson?'教学':t.cash?'带入局':t.fair&&b.powers?'纯德州':t.roomGoal?'包间局':t.title==='叫早赌约'?'叫早局':'记分局'} · ${v.smallBlind}/${v.bigBlind}</span></div>
    <div class="ft-rivals">${t.people.map((w,i)=>rival(w,i,v,t,b,frame)).join('')}</div>
   </div>
   <div class="ft-table">

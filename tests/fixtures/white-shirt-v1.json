@@ -1,0 +1,79 @@
+{
+  "commit": "16c57bc35295175fc148c914bce34a8fb836577d",
+  "version": "a574e637a45294d6",
+  "engineSha256": "6463d20fe978d2c166c0c9e1836150550ed259e33e82c7804f9f57497cf018b0",
+  "cases": [
+    {
+      "scenario": "暗手 · 教学、多人窥牌、响纸换牌、断联后履约",
+      "save": {"label":"第 7 天 · 第七张票","schema":"white-shirt/1","seed":"d23f9fa9-a04d-4fed-8314-000000000001","keys":["go","go","go","ride","go","go","go","go","go","power","learn","go","go","go","talk:mo","fold","leave","deal","talk:kai","swap:1","raise:4","call","call","call","leave","go","go","bed","go","go","go","go","go","go","fix","go","go","go","press","go","go","go","go","no","go","go","skip","go","bid","go","go","go","go","go","go","go","bride","go","go","go","go","go","trade","go","go","trick","go","go","go","test","talk:zhu","read:1","raise:100","leave","go","go","me","go","go","yes","go","go","go","go","go","go","go","go","go","go","both","go","go","go","go","go","sit","talk:shen","peek:2","call","call","check","check","check","next","talk:lin","read:2","raise:93","leave","go","go","go","poor","go","go","go","go","go","pay","go","go","go","go","laugh","go","go","follow","go","go","go","go","go","terms","go","go","buy","talk:su","hide:swap:0","raise:10","peek:2","raise:290","next","talk:su","raise:320","next","talk:su","raise:325","leave","go","go","go","go","go","bowl","go","go","go","go","go","take","go","cut","go","go","go","go","go","go","meeting","go","go","face","go","go","go","go","go","go","go","go","back","go","go","go","go","duel","talk:lin","raise:100","leave","go","go","showtime","go","go","go","snap","go","go","go","go","report","go","go","go","zhu","go","go"]},
+      "reload": {"99":"第 4 天 · 周四三人桌 第 1 手","137":"第 5 天 · 南桥 · 靠门的椅子 第 1 手","140":"第 5 天 · 南桥 · 靠门的椅子 第 1 手"},
+      "checks": {
+        "15": {"day":1,"cash":600,"debt":0,"gifts":0,"powers":true,"used":0,"watched":{},"opponents":["mo"],"hand":1,"button":0,"hero":"4d5c","board":"","stacks":[99,98],"pot":3,"chat":[],"call":1,"raise":[4,100],"allIn":"fullRaise","abilities":null},
+        "20": {"day":1,"cash":600,"debt":0,"gifts":0,"powers":true,"used":1,"watched":{"kai":2},"opponents":["kai"],"hand":1,"button":0,"hero":"9sQs","board":"","stacks":[99,98],"pot":3,"chat":[],"call":1,"raise":[4,100],"allIn":"fullRaise","abilities":{"charges":{"peek":1,"read":1,"swap":0},"used":true,"can":[],"knowledge":[["swap",1,"Td","Qs"]]}},
+        "72": {"day":3,"cash":590,"debt":0,"gifts":2,"powers":true,"used":2,"watched":{"kai":2,"zhu":1},"opponents":["zhu"],"hand":1,"button":0,"hero":"Qd3d","board":"","stacks":[99,98],"pot":3,"chat":[],"call":1,"raise":[4,100],"allIn":"fullRaise","abilities":{"charges":{"peek":1,"read":0,"swap":1},"used":true,"can":[],"knowledge":[["read",1,"preflop","medium"]]}},
+        "99": {"day":4,"cash":590,"debt":0,"gifts":2,"powers":true,"used":3,"watched":{"kai":2,"zhu":1,"shen":1},"opponents":["lin","shen"],"hand":1,"button":0,"hero":"Tc6c","board":"","stacks":[100,99,98],"pot":3,"chat":[],"call":2,"raise":[4,100],"allIn":"fullRaise","abilities":{"charges":{"peek":0,"read":1,"swap":1},"used":true,"can":[],"knowledge":[["peek",2,"9h"]]}},
+        "107": {"day":4,"cash":590,"debt":0,"gifts":2,"powers":true,"used":4,"watched":{"kai":2,"zhu":1,"shen":2},"opponents":["lin","shen"],"hand":2,"button":1,"hero":"As8s","board":"","stacks":[91,93,112],"pot":4,"chat":[],"call":null,"raise":[4,93],"allIn":"fullRaise","abilities":{"charges":{"peek":0,"read":0,"swap":1},"used":true,"can":[],"knowledge":[["read",2,"preflop","medium"]]}},
+        "135": {"day":5,"cash":530,"debt":0,"gifts":2,"powers":true,"used":4,"watched":{"kai":2,"zhu":1,"shen":2},"choice":["back","buy"]},
+        "137": {"day":5,"cash":230,"debt":0,"gifts":2,"powers":true,"used":4,"watched":{"kai":2,"zhu":1,"shen":2},"opponents":["su","kai"],"hand":1,"button":0,"hero":"Qc8s","board":"","stacks":[300,298,295],"pot":7,"chat":[],"call":5,"raise":[10,300],"allIn":"fullRaise","abilities":{"charges":{"peek":1,"read":1,"swap":1},"used":false,"can":["hide:peek:1","hide:peek:2","hide:read:1","hide:read:2","hide:swap:0","hide:swap:1","peek:1","peek:2","read:1","read:2","swap:0","swap:1"],"knowledge":[]}},
+        "138": {"day":5,"cash":230,"debt":0,"gifts":1,"powers":true,"used":5,"watched":{"kai":2,"zhu":1,"shen":2},"opponents":["su","kai"],"hand":1,"button":0,"hero":"Kd8s","board":"","stacks":[300,298,295],"pot":7,"chat":[],"call":5,"raise":[10,300],"allIn":"fullRaise","abilities":{"charges":{"peek":1,"read":1,"swap":0},"used":true,"can":[],"knowledge":[["swap",0,"Qc","Kd"]]}},
+        "140": {"day":5,"cash":230,"debt":0,"gifts":1,"powers":true,"used":6,"watched":{"kai":3,"zhu":1,"shen":2},"opponents":["su","kai"],"hand":1,"button":0,"hero":"Kd8s","board":"2hKsJd","stacks":[290,290,290],"pot":30,"chat":[],"call":null,"raise":[5,290],"allIn":"fullBet","abilities":{"charges":{"peek":0,"read":1,"swap":0},"used":true,"can":[],"knowledge":[["swap",0,"Qc","Kd"],["peek",2,"6d"]]}},
+        "142": {"day":5,"cash":230,"debt":0,"gifts":1,"powers":true,"used":6,"watched":{"kai":3,"zhu":1,"shen":2},"opponents":["su","kai"],"hand":2,"button":1,"hero":"8h8d","board":"","stacks":[315,290,285],"pot":10,"chat":["talk:kai","talk:su"],"call":null,"raise":[10,320],"allIn":"fullRaise","abilities":{"charges":{"peek":0,"read":1,"swap":0},"used":false,"can":[],"knowledge":[]}},
+        "147": {"day":5,"cash":230,"debt":0,"gifts":1,"powers":true,"used":6,"watched":{"kai":3,"zhu":1,"shen":2},"opponents":["su","kai"],"hand":3,"button":2,"hero":"2sJs","board":"","stacks":[330,285,285],"pot":0,"revealed":["2sJs",null,null],"net":[5,-5,0],"refund":[320,0,0],"pots":[[10,[0],[0],[10]]]},
+        "160": {"day":5,"cash":710,"debt":2850,"gifts":1,"powers":true,"used":6,"watched":{"kai":3,"zhu":1,"shen":2},"choice":["go"]},
+        "195": {"day":6,"cash":710,"debt":2850,"gifts":1,"powers":true,"used":6,"watched":{"kai":3,"zhu":1,"shen":2},"choice":["bird","count","snap"]},
+        "204": {"day":7,"cash":770,"debt":2850,"gifts":0,"powers":true,"used":6,"watched":{"kai":3,"zhu":1,"shen":2},"choice":["alone","shen","zhu"]},
+        "207": {"day":7,"cash":770,"debt":2850,"gifts":0,"powers":true,"used":6,"watched":{"kai":3,"zhu":1,"shen":2},"end":true,"place":"backstage","games":[[1,-1,false],[1,-54,false],[1,2,false],[2,-5,false],[3,30,true],[1,3,false]]}
+      }
+    },
+    {
+      "scenario": "纯德州 · 练习出局、南桥全下和边池、写下欠条",
+      "save": {"label":"第 7 天 · 新乐裁缝铺","schema":"white-shirt/1","seed":"d23f9fa9-a04d-4fed-8314-100000000001","keys":["go","go","go","run","go","go","go","go","go","fair","deal","talk:kai","raise:4","fold","next","talk:kai","check","check","check","check","leave","go","eat","go","go","go","go","go","leave","go","go","go","go","go","go","new","go","go","go","press","go","go","go","go","yes","go","go","sit","talk:shen","raise:100","leave","go","ask","go","go","go","go","go","go","go","bird","go","go","go","go","go","tell","go","go","shift","go","go","me","go","go","no","go","go","go","go","go","go","go","go","lin","go","go","go","sit","talk:lin","raise:100","leave","go","go","go","work","go","go","go","go","go","stay","go","go","go","go","go","ask","go","go","change","go","go","go","go","in","call","call","call","call","next","raise:444","next","raise:449","next","raise:454","leave","go","go","go","go","go","price","go","go","go","go","go","go","owe","go","keep","go","go","go","go","go","go","go","hide","go","go","promise","go","go","go","go","go","go","go","go","kai","go","go","go","go","go","pass","go","wait","go","go","go","go","quiet","go","go","go","shen","go","go","go","go"]},
+      "reload": {"125":"第 5 天 · 南桥 · 靠门的椅子 第 4 手","126":"第 5 天 · 南桥 · 靠门的椅子 第 4 手"},
+      "checks": {
+        "13": {"day":1,"cash":600,"debt":0,"gifts":0,"powers":false,"used":0,"watched":{},"opponents":["kai"],"hand":1,"button":0,"hero":"6d6s","board":"","stacks":[96,90],"pot":14,"chat":[],"call":6,"raise":[16,100],"allIn":"fullRaise","abilities":null},
+        "91": {"day":4,"cash":610,"debt":0,"gifts":0,"powers":false,"used":0,"watched":{},"opponents":["lin","shen"],"hand":1,"button":0,"hero":"6dQd","board":"3c9d4s2dKc","stacks":[0,99,201],"pot":0,"revealed":["6dQd",null,"Ks3s"],"net":[-100,-1,101],"refund":[0,0,0],"pots":[[201,[0,2],[2],[201]]]},
+        "119": {"day":5,"cash":310,"debt":0,"gifts":0,"powers":false,"used":0,"watched":{},"opponents":["su","kai"],"hand":1,"button":0,"hero":"3h3c","board":"9d4sQs2h3d","stacks":[246,295,161],"pot":198,"chat":["talk:kai","talk:su"],"call":85,"raise":[170,246],"allIn":"fullRaise","abilities":null},
+        "125": {"day":5,"cash":310,"debt":0,"gifts":0,"powers":false,"used":0,"watched":{},"opponents":["su","kai"],"hand":4,"button":0,"hero":"Jd2s","board":"","stacks":[454,288,151],"pot":7,"chat":["talk:kai","talk:su"],"call":5,"raise":[10,454],"allIn":"fullRaise","abilities":null},
+        "126": {"day":5,"cash":310,"debt":0,"gifts":0,"powers":false,"used":0,"watched":{},"opponents":["su","kai"],"hand":4,"button":0,"hero":"Jd2s","board":"JsQs9h7d7c","stacks":[164,736,0],"pot":0,"revealed":["Jd2s","QcKc","8c6d"],"net":[-290,446,-156],"refund":[164,0,0],"pots":[[468,[0,1,2],[1],[468]],[268,[0,1],[1],[268]]]},
+        "127": {"day":5,"cash":474,"debt":0,"gifts":0,"powers":false,"used":0,"watched":{},"choice":["go"]},
+        "140": {"day":5,"cash":474,"debt":3000,"gifts":0,"powers":false,"used":0,"watched":{},"choice":["go"]},
+        "178": {"day":7,"cash":474,"debt":3000,"gifts":0,"powers":false,"used":0,"watched":{},"choice":["alone","kai","shen"]},
+        "183": {"day":7,"cash":474,"debt":3000,"gifts":0,"powers":false,"used":0,"watched":{},"end":true,"place":"tailor","games":[[2,-2,false],[1,2,false],[1,-100,false],[4,-136,true]]}
+      }
+    },
+    {
+      "scenario": "疑心 · 重逢封锁、手头只剩七块、两次掩护、拒接叫早",
+      "save": {"label":"第 7 天 · 各付各的","schema":"white-shirt/1","seed":"d23f9fa9-a04d-4fed-8314-200000000001","keys":["go","go","go","ride","go","go","go","go","go","power","deal","deal","talk:kai","read:1","call","swap:1","call","call","call","call","next","talk:kai","call","check","call","check","call","check","call","leave","go","go","eat","go","go","go","go","go","buy","go","go","go","go","go","go","old","go","go","go","offer","go","go","go","go","tie","go","go","sit","talk:shen","swap:0","fold","leave","go","go","veto","go","go","go","go","go","go","go","hat","go","go","go","go","go","cover","go","go","trick","go","go","go","save","me","go","go","no","go","go","go","go","go","go","go","go","go","shen","go","go","go","sit","go","talk:lin","raise:100","leave","go","go","go","work","go","go","go","go","go","pay","go","go","go","go","ask","go","go","change","go","go","go","go","go","terms","go","go","buy","talk:kai","fold","leave","go","go","go","go","go","price","go","go","go","go","go","go","go","go","trade","go","keep","go","go","go","go","go","go","go","hint","go","go","promise","go","go","go","go","go","go","go","go","copy","go","go","go","go","duel","talk:su","hide:peek:2","call","hide:swap:1","call","call","call","leave","go","go","wait","go","go","go","go","report","go","go","go","kai","go","go","go","go","go","hang"]},
+      "reload": {"136":"第 5 天 · 南桥 · 靠门的椅子 第 1 手","184":"第 6 天 · 周四的包房 第 1 手"},
+      "checks": {
+        "16": {"day":1,"cash":600,"debt":0,"gifts":0,"powers":true,"used":2,"watched":{"kai":3},"opponents":["kai"],"hand":1,"button":0,"hero":"Jc8d","board":"","stacks":[98,94],"pot":8,"chat":[],"call":4,"raise":[10,100],"allIn":"fullRaise","abilities":{"charges":{"peek":1,"read":0,"swap":0},"used":true,"can":[],"knowledge":[["read",1,"preflop","medium"],["swap",1,"Kc","8d"]]}},
+        "60": {"day":2,"cash":567,"debt":0,"gifts":0,"powers":true,"used":3,"watched":{"kai":3,"shen":2},"opponents":["shen"],"hand":1,"button":0,"hero":"2s5d","board":"","stacks":[99,98],"pot":3,"chat":[],"call":1,"raise":[4,100],"allIn":"fullRaise","abilities":{"charges":{"peek":1,"read":1,"swap":0},"used":true,"can":[],"knowledge":[["swap",0,"2c","2s"]]}},
+        "105": {"day":4,"cash":367,"debt":0,"gifts":2,"powers":true,"used":3,"watched":{"kai":3,"shen":2},"opponents":["lin","shen"],"hand":1,"button":0,"hero":"7cAc","board":"","stacks":[100,99,98],"pot":3,"chat":["talk:lin","talk:shen"],"call":2,"raise":[4,100],"allIn":"fullRaise","abilities":null},
+        "136": {"day":5,"cash":7,"debt":0,"gifts":2,"powers":true,"used":3,"watched":{"kai":3,"shen":2},"opponents":["su","kai"],"hand":1,"button":0,"hero":"7c2h","board":"","stacks":[300,298,295],"pot":7,"chat":[],"call":5,"raise":[10,300],"allIn":"fullRaise","abilities":{"charges":{"peek":1,"read":1,"swap":1},"used":false,"can":[],"knowledge":[]}},
+        "154": {"day":5,"cash":307,"debt":0,"gifts":2,"powers":true,"used":3,"watched":{"kai":3,"shen":2},"choice":["cut","keep"]},
+        "184": {"day":6,"cash":307,"debt":0,"gifts":0,"powers":true,"used":5,"watched":{"kai":3,"shen":2},"opponents":["su","lin"],"hand":1,"button":0,"hero":"Tc2s","board":"9d6c8h","stacks":[98,95,98],"pot":9,"chat":[],"call":3,"raise":[6,98],"allIn":"fullRaise","abilities":{"charges":{"peek":0,"read":1,"swap":0},"used":true,"can":[],"knowledge":[["peek",2,"7d"],["swap",1,"5d","2s"]]}},
+        "199": {"day":7,"cash":367,"debt":0,"gifts":0,"powers":true,"used":5,"watched":{"kai":3,"shen":2},"choice":["alone","kai","shen"]},
+        "205": {"day":7,"cash":367,"debt":0,"gifts":0,"powers":true,"used":5,"watched":{"kai":3,"shen":2},"choice":["hang","seven"]},
+        "206": {"day":7,"cash":367,"debt":0,"gifts":0,"powers":true,"used":5,"watched":{"kai":3,"shen":2},"end":true,"place":"breakfast","games":[[2,-4,false],[1,-1,false],[1,3,false],[1,0,true],[1,-23,false]]}
+      }
+    },
+    {
+      "scenario": "最后一枚筹码 · 翻牌短码全下",
+      "save": {"schema":"white-shirt/1","seed":"697953e4-dd33-409a-8a2a-870588d4cadf","keys":["go","go","go","run","go","go","go","go","go","fair","deal","raise:99","allIn"],"label":"第 1 天 · 叫早赌约 第 1 手"},
+      "reload": {"12":"第 1 天 · 叫早赌约 第 1 手"},
+      "checks": {
+        "12": {"day":1,"cash":600,"debt":0,"gifts":0,"powers":false,"used":0,"watched":{},"opponents":["kai"],"hand":1,"button":0,"hero":"6hJs","board":"Th7dJc","stacks":[1,1],"pot":198,"chat":["talk:kai"],"call":null,"raise":null,"allIn":"shortBet","abilities":null},
+        "13": {"day":1,"cash":600,"debt":0,"gifts":0,"powers":false,"used":0,"watched":{},"opponents":["kai"],"hand":1,"button":0,"hero":"6hJs","board":"Th7dJcKs5c","stacks":[200,0],"pot":0,"revealed":["6hJs","3c6d"],"net":[100,-100],"refund":[0,0],"pots":[[200,[0,1],[0],[200]]]}
+      }
+    },
+    {
+      "scenario": "最后一枚筹码 · 只能跟到底",
+      "save": {"schema":"white-shirt/1","seed":"ddcabb8c-25cb-4139-9d83-5a81860df145","keys":["go","go","go","run","go","go","go","go","go","fair","deal","raise:99","call"],"label":"第 1 天 · 叫早赌约 第 1 手"},
+      "reload": {"12":"第 1 天 · 叫早赌约 第 1 手"},
+      "checks": {
+        "12": {"day":1,"cash":600,"debt":0,"gifts":0,"powers":false,"used":0,"watched":{},"opponents":["kai"],"hand":1,"button":0,"hero":"8s3d","board":"","stacks":[1,0],"pot":199,"chat":["talk:kai"],"call":1,"raise":null,"allIn":"call","abilities":null},
+        "13": {"day":1,"cash":600,"debt":0,"gifts":0,"powers":false,"used":0,"watched":{},"opponents":["kai"],"hand":1,"button":0,"hero":"8s3d","board":"9s6sKsTdJh","stacks":[0,200],"pot":0,"revealed":["8s3d","KhAh"],"net":[-100,100],"refund":[0,0],"pots":[[200,[0,1],[1],[200]]]}
+      }
+    }
+  ]
+}

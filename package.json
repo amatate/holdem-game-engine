@@ -20,7 +20,7 @@
     "play": "tsx src/cli/index.ts",
     "web": "npm run build && node dist/web/server.js",
     "build:pages": "node scripts/build-pages.mjs",
-    "postbuild:pages": "node scripts/build-night.mjs",
+    "postbuild:pages": "node scripts/build-night.mjs && node scripts/verify-night.mjs",
     "preview:pages": "node scripts/preview-pages.mjs",
     "simulate": "tsx scripts/simulate.ts",
     "test:stress": "tsx scripts/stress.ts",
