@@ -1,6 +1,6 @@
 import { dayLabel, fork, type MemoryPage } from './journal.js';
 import { decodeSave, encodeSave, MAX_SAVE_BYTES, readSlot, type Save } from './storage.js';
-import { names, sign, type Who } from './model.js';
+import { names, weekLabel, sign, type Who } from './model.js';
 import { showPots } from './showdown.js';
 
 export const esc=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -70,7 +70,7 @@ export function archiveUI({sheet,current,start}:Controller) {
     const existing=r.raw!==null;
     sheet(title+' · '+id,warning()+
       (save?'<p class="receipt">'+esc(save.label)+'</p>':'')+
-      (existing&&replace?'<p>将替换「'+esc(slotName(r))+'」。'+(r.save?'可以找回这次覆盖前的进度，只保留最近一次。':'此档已损坏，覆盖后可能无法找回。')+'</p>':'')+
+      (existing&&replace?'<p>将替换「'+esc(slotName(r))+'」。'+(r.save?'只保留一份备份。当前进度无法还原时，会保留已有备份。':'此档已损坏，覆盖后可能无法找回。')+'</p>':'')+
       btn('slots','先不换','gold')+btn('proceed',existing&&replace?'确认覆盖 '+id:'确认切换'));
   }
   function run(){
@@ -124,13 +124,13 @@ export function archiveUI({sheet,current,start}:Controller) {
     const {pages}=current();
     const latest=pages.at(-1)?.day??1;
     const selected=day&&day<=latest?day:latest;
-    const days=pages.filter(p=>p.type==='opening').map(p=>btn('journal:'+p.day,p.day===8?'番外':'周'+'一二三四五六日'[p.day-1],p.day===selected?'gold':''));
+    const days=pages.filter(p=>p.type==='opening').map(p=>btn('journal:'+p.day,weekLabel(p.day),p.day===selected?'gold':''));
     const rows=pages.map((page,i)=>page.day===selected?
       '<button class="memory-row" data-ui="point:'+i+'"><small>'+
       (page.type==='opening'?esc(page.where):page.type==='hand'?'♠　已结算 · 查看牌局':'♦　'+(page.who?names(page.who):esc(page.where)))+
       '</small><span>'+esc(describe(page))+'</span></button>':'').join('');
     sheet('这一周的足迹',pages.length?
-      '<nav class="memory-days" aria-label="已走过的日子">'+days.join('')+'</nav><p class="soft">点开一次选择或一手牌，可以换个存档重来。</p>'+rows+btn('notes','回到手记','quiet'):
+      '<nav class="memory-days" aria-label="已走过的日子">'+days.join('')+'</nav><p class="soft">点开一手牌看记录。想换个决定，可以另存重来。</p>'+rows+btn('notes','回到手记','quiet'):
       '<p>做过的选择和打完的牌都会记在这里。</p>'+btn('close','回到故事'));
   }
   function detail(i:number,from?:Who) {
@@ -140,9 +140,10 @@ export function archiveUI({sheet,current,start}:Controller) {
       '<p class="soft">'+esc(page.title)+' 第 '+page.result.handNumber+' 手</p>'+
       (page.board.length?'<p>公共牌　'+ink(page.board.join(' '))+'</p>':'')+
       showPots(page.result,page.people)+logRows(page.actions,'行动记录')+logRows(page.talk,'桌边对话与动作');
-    sheet(dayLabel(page.day)+'　·　'+(page.type==='hand'?'牌局回看':'回到那一刻'),
+    sheet(dayLabel(page.day)+' · '+(page.type==='hand'?'牌局回看':page.type==='choice'?'当时的选择':'回到那一刻'),
       (from?btn('person:'+from,'‹ 回到'+names(from)+'的手记','quiet'):'' )+detail+
-      btn('fork:'+i,page.type==='hand'?'从这手开始另存':'从这里开始另存','gold')+
+      (page.type==='hand'&&page.noTurn?'<p class="soft">这手没轮到你行动，只能回看。</p>':
+        btn('fork:'+i,page.type==='hand'?'从这手开始另存':'从这里开始另存','gold'))+
       btn('journal:'+page.day,'返回足迹','quiet'));
   }
   function handle(what:string,arg:string):boolean {
@@ -164,7 +165,11 @@ export function archiveUI({sheet,current,start}:Controller) {
       case 'decode':decode(document.querySelector<HTMLTextAreaElement>('#save-input')?.value.trim()??'');break;
       case 'journal':timeline(Number(arg));break;
       case 'point':detail(Number(arg));break;
-      case 'fork':if(live&&pages[Number(arg)])pickTarget(fork(live,pages[Number(arg)]!),true);break;
+      case 'fork':{
+        const point=pages[Number(arg)];
+        if(live&&point&&!(point.type==='hand'&&point.noTurn))pickTarget(fork(live,point),true);
+        break;
+      }
       default:return false;
     }
     return true;

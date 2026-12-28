@@ -10,9 +10,12 @@ No download, account, or API key. Virtual chips only: no deposits, withdrawals, 
 
 ## [White Shirt · mobile story (Chinese)](https://amatate.github.io/holdem-game-engine/night/)
 
-Play a week at the Xiaoman Hotel. Learn with Mo, play straight or try three optional cufflink tricks, and discover how opponents remember your decisions. Review hands, compare kickers, and trace side pots. New journeys can unlock an extra story with Kai, Shen or Zhu depending on the ending.
+It’s seven in the morning at the Xiaoman Hotel. A groom has forgotten his shoes. Tonight you and Kai will play to decide who has to make the wake-up calls for the next seven days.
 
-The chapter uses three local browser slots with export and import. Older saves follow their original path. Use an empty slot to try the new branches. The classic lobby and its stories have separate progress.
+- Practice with Mo, play straight or try three cufflink tricks. Opponents can grow suspicious. Pause the action, step through it and check the hands, kickers, refunds and side pots at settlement.
+- You can ask one question per hand. In the first five days, a green diamond beside **搭话** signals a new conversation on the turn or river. The notebook links character memories to past decisions and hands.
+- Your ending opens one of four afterstories. Finish any of them to unlock **Seven**, a short story about dealing for Lin Lan and her sister.
+- The story is in Chinese. Adjust text size and playback speed in the menu. Auto-read stops at decisions. Export a save before switching browsers or devices. You can revisit a decision in a separate slot. The earliest saves keep their original ending. The classic lobby and its stories have separate progress.
 
 ## Two volumes, twelve nights
 

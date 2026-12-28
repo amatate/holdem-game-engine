@@ -16,6 +16,8 @@ function ticket({mark}: Direction): string {
 }
 
 const props: Record<Prop, (cut: Direction) => string> = {
+ 'red-river':()=>sisters(false),
+ 'red-show':()=>sisters(true),
  video: ({mark}) => {
   const played=mark==='call';
   const row=(list:string)=>list.split(' ').map(c=>'<i class="'+(/[♦♥]/.test(c)?'ws-hot':'')+'">'+c+'</i>').join('');
@@ -45,8 +47,16 @@ const props: Record<Prop, (cut: Direction) => string> = {
  music: () => '<b>等它离地</b>',
 };
 
+function sisters(shown:boolean){
+ const row=(cards:string)=>cards.split(' ').map(c=>'<i class="'+(/[♦♥]/.test(c)?'ws-hot':'')+'">'+c+'</i>').join('');
+ return '<div><span>红背　·　河牌</span><b>'+(shown?'底池 200':'底池 80 ＋ 60')+'</b></div>'+
+  '<div class="ws-rail">'+row('K♠ 8♥ 6♠ 2♦ 4♣')+'</div>'+
+  '<div>'+(shown?'<span>小冬 '+row('Q♠ J♠')+'</span><span>林岚 '+row('A♣ 3♣')+'</span>':'<span>小冬　全下 60</span><span>林岚　还差 60</span>')+'</div>';
+}
+
 export function insert(cut: Direction): string {
  const prop = cut.prop;
  if (!prop || (cut.mark === 'blank' && (prop === 'ticket' || prop === 'ticket-back'))) return '';
- return `<div class="ws-ins" aria-hidden="true"><div class="ws-paper ws-${prop}">${props[prop](cut)}</div></div>`;
+ const red=prop==='red-river'||prop==='red-show';
+ return `<div class="ws-ins" aria-hidden="true"><div class="ws-paper ws-${prop}${red?' ws-video':''}">${props[prop](cut)}</div></div>`;
 }

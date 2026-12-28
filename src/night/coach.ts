@@ -1,5 +1,4 @@
-import { evaluateBest } from '../core/hand-evaluator.js';
-import { atThisPoint, shortResult } from './showdown.js';
+import { atThisPoint, currentBest, shortResult } from './showdown.js';
 import { drawHints } from './draws.js';
 import { roads, type Table } from './model.js';
 
@@ -13,14 +12,44 @@ export type PublicLesson={
 
 // The teacher can see the amount to match, but never knows the player's cards.
 export function prompt({street,price,allIn,invested,round}:PublicLesson){
- if(allIn)return '要跟就得把剩下的 '+price+' 分都押上。先算一算，弃了能留下多少？';
+ if(allIn){
+  if(round===3)return '跟的话，剩下的 '+price+' 分就全下了。';
+  if(round===2)return '要跟就得全下。手里这 '+price+' 分，一分都不剩。';
+  return '要跟就得把剩下的 '+price+' 分都押上。先算一算，弃了能留下多少？';
+ }
  if(street==='preflop'&&invested===1&&price===1){
   if(round===2)return '你先放了一分，我放了两分。你要跟到两分，还差几分？';
   if(round===3)return '想多放点儿？点「加注」，填这轮一共要放多少。';
   return '你出了一分小盲，我出两分大盲。你跟一分，我还可以加注。';
  }
- if(price>0)return invested?'已经下过的算数。再添 '+price+' 分就跟上了，不想添就弃。':
-  '我下了 '+price+' 分。先点「看牌型」瞧瞧，再想跟不跟。';
+ // The first hand explains the rules. The next one leaves the arithmetic to
+ // the player. Only the live price matters on the last try.
+ if(round===3){
+  if(price){
+   if(invested)return '还差 '+price+' 分。';
+   if(street==='river')return '最后一轮，跟注 '+price+' 分。';
+   if(street==='turn')return '跟的话，添 '+price+' 分。';
+   return '我下 '+price+' 分。';
+  }
+  return '';
+ }
+ if(round===2){
+  if(price){
+   if(invested)return '你放了 '+invested+' 分。再添 '+price+' 分，一共多少？';
+   if(street==='river')return '跟 '+price+' 分，咱俩就亮牌。';
+   if(street==='turn')return '这轮另算。要跟，得拿 '+price+' 分。';
+   return '我下了 '+price+' 分。你跟完还剩多少？';
+  }
+  if(street==='flop')return '叔敲过桌子了。你也过，要花几分？';
+  if(street==='turn')return '汤还得炖会儿。你数数，桌上还差几张？';
+  if(street==='river')return '我过。你也过，咱就摊牌。';
+ }
+ if(price>0){
+  if(invested)return '先放的 '+invested+' 分算数。再添 '+price+' 分就跟上了，不想添就弃。';
+  if(street==='river')return '最后一张发完了。你跟 '+price+' 分，咱们就亮牌。';
+  if(street==='turn')return '第四张来了。要跟，得再放 '+price+' 分。';
+  return '我下了 '+price+' 分。先点「看牌型」瞧瞧，再想跟不跟。';
+ }
  if(street==='preflop')return '没人加注。你过牌，咱们就看翻牌。';
  if(street==='flop')return '这三张咱俩都能用。点「看牌型」看看你现在能凑什么。';
  if(street==='turn')return '第四张来了。六张里挑五张，有一张用不上了。';
@@ -45,12 +74,11 @@ function position(t:Table){
 
 function combination(t:Table){
  const {board,holeCards}=t.view;
- if(!board.length)return '';
- // Keep exactly the same card order as atThisPoint for equal best fives.
- const now=evaluateBest([...holeCards,...board]);
+ const now=currentBest(t);
+ if(!now)return '';
  const used=now.bestFive.filter(card=>holeCards.some(h=>h.code===card.code)).length;
  const best=used?'这五张用了你的 '+used+' 张底牌。':'最佳五张全是公共牌，对手也能用。';
- const hints=drawHints(holeCards,board);
+ const hints=drawHints(holeCards,board,{explainShared:true});
  return '<p>'+best+'</p>'+(hints.length?'<h3>还差什么 · 听牌</h3><p>'+hints.join('')+'</p>':'');
 }
 

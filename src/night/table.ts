@@ -10,11 +10,12 @@ import { advanceTableView, applyPublicEvents } from '../web/view.js';
 import { prompt as teach } from './coach.js';
 import { startRoom, settleRoom } from './table-goals.js';
 import { abilityRisk, watch } from './suspicion.js';
-import { reaction, tell, conversation } from './voices.js';
-import { accepts, names, remember, powers, sign, type Who, type Book, type Page, type Beat, type Choice, type Table } from './model.js';
+import { reaction, tell, conversation, quietGesture, lateQuestion } from './voices.js';
+import { accepts, changeCash, names, remember, powers, sign, type Who, type Book, type Page, type Beat, type Choice, type Table } from './model.js';
 
 export type Memory=Map<Who,{seat:number;mem:TableMemory;spoken:Set<string>}>;
-type Match={title:string;people:Who[];limit:number;cash?:boolean;fair?:boolean;lesson?:number;goal?:'room'};
+type Match={title:string;people:Who[];limit:number;cash?:boolean;fair?:boolean;lesson?:number;goal?:'room';
+ coverDeadline?:boolean; lateTopic?:Who; arrival?:(hand:number,who:Who)=>Beat|null};
 function opponent(w:Who,mem:TableMemory):Participant{
  if(w!=='shen')return new LivingParticipant(({kai:'maniac',lin:'hunter',mo:'calling-station',zhu:'small-ball',su:'trapper'} as const)[w],mem,()=>0,{equitySamples:90});
  return {playerId:'沈霁',async decide(ctx){
@@ -47,15 +48,17 @@ export async function* sit(b:Book,seed:string,memo:Memory,config:Match):AsyncGen
   blindLevels:[config.cash?{smallBlind:2,bigBlind:5}:{smallBlind:1,bigBlind:2}]},
   runSeed:seed+'-'+title,mode,humanSeatIndex:0,participants:[null,...npcs],invalidAgentActionMode:'throw',
   seats:roster.map(({seatIndex,playerId})=>({seatIndex,playerId}))});
- if(config.cash)b.cash-=stake;
+ if(config.cash)changeCash(b,'南桥 · 换筹码',-stake,'buyin');
  const log:string[]=[];
  let packet=start.packet,view:TableView|null=null,chat=false,pressure=0,carried:Beat|null=null;
  const actions:PublicActionEvent[]=[];
  // Freeze only the observed history at arrival: hands on this table must
  // never be credited to an earlier encounter. Questions count only if asked.
  const prior=new Map(people.map(w=>[w,memo.get(w)!.mem.evidence(0,1)]));
- const topics=new Map<Who,ReturnType<typeof conversation>>();
+ const topics=new Map<string,ReturnType<typeof conversation>>();
  const here=new Set(memories);
+ const gestures=new Set<Who>();
+ let cutaway=false,speaker:Who|undefined;
  let said=0;
  for(;;){
   if(packet.kind==='game-result')throw Error('missing hand');
@@ -64,7 +67,7 @@ export async function* sit(b:Book,seed:string,memo:Memory,config:Match):AsyncGen
    view.seats.slice(1).forEach((seat,i)=>{if(!seat.stack)here.delete(memories[i]!)});
   }
   let display:TableView|null=view;
-  let npc:Extract<PublicActionEvent,{type:'playerActed'}>|undefined,hero:typeof npc;
+  let npc:Extract<PublicActionEvent,{type:'playerActed'}>|undefined,hero:typeof npc,bid:typeof npc;
   for(const e of packet.viewerEventsSinceLastPacket){
    // Project each award separately. A shared pot can have different odd-chip
    // amounts; animating only the first winner would label the wrong seat.
@@ -78,12 +81,16 @@ export async function* sit(b:Book,seed:string,memo:Memory,config:Match):AsyncGen
     continue;
    }
    display=applyPublicEvents(display,[e],roster);
-   if(e.type==='handStarted'){actions.length=0;chat=false;said=0;pressure=0;log.length=0}
+   if(e.type==='handStarted'){actions.length=0;chat=false;said=0;speaker=undefined;pressure=0;log.length=0}
    if(e.type==='blindPosted'||e.type==='playerActed')actions.push(e);
    if(e.type==='playerActed'){
-    if(e.seatIndex===0){hero=e;if(e.kind==='raise'||e.kind==='bet')pressure++}else npc=e;
+    if(e.seatIndex===0){hero=e;if(e.kind==='raise'||e.kind==='bet')pressure++}
+    else {
+     npc=e;
+     if(e.kind==='bet'||e.kind==='raise')bid=e;
+    }
    }
-   if(e.type==='communityCardsDealt')npc=undefined;
+   if(e.type==='communityCardsDealt')npc=hero=bid=undefined;
    if(e.type==='handEvaluated')for(const m of here)m.recordShowdown(display.handNumber,e.seatIndex,e.category);
    if(e.type==='playerActed'||e.type==='communityCardsDealt'||e.type==='holeCardsRevealed'||e.type==='uncalledBetReturned'){
     const active='seatIndex' in e?e.seatIndex:-1;
@@ -108,21 +115,39 @@ export async function* sit(b:Book,seed:string,memo:Memory,config:Match):AsyncGen
   const first=said===0;
   const opening=!actions.some(e=>e.type==='playerActed');
   const returning=opening&&n===1?active.find(w=>prior.get(w)!.hands):undefined;
-  const who=people[(npc?.seatIndex??0)-1]??returning??(active.length?active[(n-1)%active.length]!:people[0]!);
+  // A call or fold behind a bet doesn't set the price we have to answer.
+  // Only the last live bet on this street gets priority over the last actor.
+  const acted=bid??npc;
+  const who=people[(acted?.seatIndex??0)-1]??returning??(active.length?active[(n-1)%active.length]!:people[0]!);
+  const setting={present:active,sisters:b.extra==='seven',fitting:!!b.epilogue&&b.place==='tailor'};
   let beat:Beat|null=carried;
   carried=null;
   // Settlement owns its panel. Do not put "跟吗" over a finished hand
   // or let a check from the previous street cover a new decision.
   if(config.lesson&&!result&&packet.kind==='decision'){
    const call=packet.observation.legalActions.call;
-   beat={who:'mo',move:false,words:teach({street:v.street,invested:v.seats[0]!.committedStreet,
-     price:call?.pay??0,allIn:!!call?.isAllIn,round:config.lesson})};
-  }else if(!result&&!beat&&said<2&&(npc||opening)){
+   const words=teach({street:v.street,invested:v.seats[0]!.committedStreet,
+     price:call?.pay??0,allIn:!!call?.isAllIn,round:config.lesson});
+   beat=words?{who:'mo',move:false,words}:null;
+  }else if(!result&&!beat&&(said<2||bid?.allIn)&&(acted||opening)){
    const {mem,spoken}=memo.get(who)!;
-   beat=reaction({w:who,place:b.place,seen:spoken,first,prior:prior.get(who)!,history:mem.evidence(0,n),
-    acted:npc,heroRaised:hero?.kind==='raise'||hero?.kind==='bet',raisedTwice:pressure>=2,
+   const arrival=first&&v.street==='preflop'&&!bid?.allIn?config.arrival?.(n,who):null;
+   beat=arrival??reaction({w:who,place:b.place,seen:spoken,first,prior:prior.get(who)!,history:mem.evidence(0,n),
+    acted,...setting,heroRaised:hero?.kind==='raise'||hero?.kind==='bet',raisedTwice:pressure>=2,
     bareHighCard:mem.keyEvidence(0,n).shownHighCardAggression>0});
-   if(beat)said++;
+   if(beat){
+    said++;speaker=beat.who;
+    if(beat.move)gestures.add(beat.who);
+   }
+  }
+  // At most one cutaway per table, in an unused second slot. A chat,
+  // ability or cover already added to this hand's log leaves it alone.
+  if(!cutaway&&!beat&&!config.lesson&&said===1&&log.length===1&&people.length===2&&
+    packet.kind==='decision'&&packet.observation.legalActions.check&&v.street!=='preflop'&&!bid&&
+    v.seats.slice(1).every(s=>s.status==='active')){
+   const other=people.find(w=>w!==speaker&&!gestures.has(w));
+   if(other&&speaker)beat=quietGesture(b.place,other,speaker);
+   if(beat){cutaway=true;said++}
   }
   if(beat){
    const name=names(beat.who);
@@ -147,9 +172,18 @@ export async function* sit(b:Book,seed:string,memo:Memory,config:Match):AsyncGen
      const {spoken,mem}=memo.get(w)!;
      const outcome=n>1?mem.lastSignificantOutcome(0,n):null;
      const pair=conversation(w,b.place,people,spoken,abilities?watch(b,w):0,
-      outcome?.hand===n-1?outcome:null);
-     topics.set(w,pair);
+      outcome?.hand===n-1?outcome:null,setting);
+     topics.set('talk:'+w,pair);
      choices.push(['talk:'+w,pair[0]]);
+    }
+    const guest=config.lateTopic;
+    if(!chat&&guest&&active.includes(guest)&&v.seats[people.indexOf(guest)+1]?.status==='active'){
+     const extra=lateQuestion(guest,v.street,memo.get(guest)!.spoken);
+     if(extra){
+      const key='talk:'+guest+':late';
+      topics.set(key,extra);
+      choices.push([key,extra[0]]);
+     }
     }
     if(abilities){
      for(const a of abilities.availableCommands){
@@ -161,19 +195,20 @@ export async function* sit(b:Book,seed:string,memo:Memory,config:Match):AsyncGen
     }
    }
    page={kind:'table',people,title,limit,cash:!!config.cash,view:v,frames:frames.splice(0),log:[...log],beat,choices,legal,abilities,result,current,
-    ...(config.fair?{fair:true}:{}),...(config.lesson?{lesson:config.lesson}:{}),...(roomGoal?{roomGoal}:{})};
+    ...(config.fair?{fair:true}:{}),...(config.lesson?{lesson:config.lesson}:{}),...(roomGoal?{roomGoal}:{}),
+    ...(config.coverDeadline?{coverDeadline:true}:{})};
    key=yield page;
    if(!accepts(page,key))throw Error('此刻不能这样做');
    if(!key.startsWith('talk:'))break;
-   const target=key.slice(5) as Who;
-   const [question,words]=topics.get(target)!;
+   const target=key.split(':')[1] as Who;
+   const [question,words]=topics.get(key)!;
    chat=true;beat={who:target,move:false,words};
    log.push('你　'+question,names(target)+'　'+words);
    memo.get(target)!.spoken.add(words);
   }
   if(key==='leave'){
    const stack=v.seats[0]!.stack;
-   if(config.cash)b.cash+=stack;
+   if(config.cash)changeCash(b,'南桥 · 收回余筹',stack,'cashout');
    b.games.push({title,hands:n,net:stack-stake,cash:!!config.cash,...(roomGoal?{roomWon:roomGoal.won}:{})});
    b.notes.push(title+' · '+n+' 手，'+(config.cash?'手头 ':'记分 ')+sign(stack-stake));
    return stack-stake;

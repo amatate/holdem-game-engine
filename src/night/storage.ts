@@ -92,7 +92,7 @@ export function readSlot(id: string): Slot {
 
 // replace=true only for a confirmed restart/import/restore after Worker replay.
 // All subsequent autosaves extend the current log and keep that rollback point.
-export async function commitSlot(id: string, expected: string | null, save: Save, replace = false): Promise<Commit> {
+export async function commitSlot(id: string, expected: string | null, save: Save, replace = false, keepBackup = false): Promise<Commit> {
   if (!slotId(id) || !valid(save)) return { ok: false, error: 'invalid' };
   const key = prefix + id;
   const next = copy(save); // The caller may continue editing while a lock is queued.
@@ -109,7 +109,7 @@ export async function commitSlot(id: string, expected: string | null, save: Save
     const samePoint = extendsOld && old.keys.length === next.keys.length;
     let backup = previous;
     if (replace && !samePoint && raw !== null) {
-      if (old) backup = encodeSave(old);
+      if (old && !(keepBackup && previous && decodeSave(previous))) backup = encodeSave(old);
       else if (!previous || !decodeSave(previous)) backup = bounded(raw) ? raw : null;
     }
     // Opening a perfectly good legacy save must not change its byte ordering

@@ -1,6 +1,6 @@
 import { compareHandRanks, evaluateBest, evaluateFive, type HandRank } from '../core/hand-evaluator.js';
 import type { Card } from '../core/types.js';
-import type { HandResultSummary } from '../game/hand-result.js';
+import type { HandResultPot, HandResultSummary } from '../game/hand-result.js';
 import { categories, names, sign, type Table, type Who } from './model.js';
 
 import { callLimit } from './wager.js';
@@ -54,10 +54,22 @@ export function cardFaces(cards:readonly Card[], marked?:number) {
     pip(c.rank)+suit[c.suit]+'</span>').join('');
 }
 
-export function showPots(result:HandResultSummary, people:readonly Who[]) {
-  const label = (i:number) => i===0?'你':names(people[i-1]!);
+function shownHands(result:HandResultSummary) {
   const hands = new Map<number,HandRank>();
   for (const seat of result.seats) if (seat.bestFive) hands.set(seat.seatIndex,evaluateFive(seat.bestFive));
+  return hands;
+}
+
+// If the player lost this pot, compare them first even when someone else
+// finished second. A folded seat or a winner of the split is never a runner.
+function comparisonSeats(pot:HandResultPot,hands:ReadonlyMap<number,HandRank>){
+  return pot.eligibleSeatIndexes.filter(i=>!pot.winnerSeatIndexes.includes(i)&&hands.has(i))
+    .sort((a,b)=>Number(b===0)-Number(a===0)||compareHandRanks(hands.get(b)!,hands.get(a)!));
+}
+
+export function showPots(result:HandResultSummary, people:readonly Who[]) {
+  const label = (i:number) => i===0?'你':names(people[i-1]!);
+  const hands=shownHands(result);
   const marked = new Map<number,number>();
   const pots=result.pots.map(pot=>{
     const {winnerSeatIndexes:winners,eligibleSeatIndexes:eligible,awards}=pot;
@@ -67,8 +79,7 @@ export function showPots(result:HandResultSummary, people:readonly Who[]) {
     if (tied) why.push('最佳五张一样大，'+(awards.every(n=>n===awards[0])?'平分。':'平分后剩下的零头按座次分配。'));
     const winner=winners[0]!, rank=hands.get(winner);
     if(eligible.length===1) why.push(result.pots.length===1?'其他人都弃牌了，不用亮牌。':'只有'+label(winner)+'仍有资格拿这一池。');
-    const others=eligible.filter(i=>!winners.includes(i)&&hands.has(i))
-      .sort((a,b)=>compareHandRanks(hands.get(b)!,hands.get(a)!));
+    const others=comparisonSeats(pot,hands);
     for(const i of others) {
       if(!rank)break;
       const cmp=difference(rank,hands.get(i)!);
@@ -98,26 +109,45 @@ export function showPots(result:HandResultSummary, people:readonly Who[]) {
 }
 
 export function shortResult(result:HandResultSummary, people:readonly Who[]) {
-  if(result.pots.length>1) return '主池和边池分别结算，点明细看每个人能争哪一池。';
   const pot=result.pots[0];
   if(!pot)return '本手已结束。';
-  if(pot.winnerSeatIndexes.length>1) return '最佳五张一样大，平分底池。';
-  const winner=pot.winnerSeatIndexes[0]!;
-  const name=winner===0?'你':names(people[winner-1]!);
+  const label=(i:number)=>i===0?'你':names(people[i-1]!);
+  const winners=pot.winnerSeatIndexes,winner=winners[0]!;
+  const name=label(winner);
+  const split=(p:HandResultPot)=>p.winnerSeatIndexes.length===3?'三家':p.winnerSeatIndexes.map(label).join('和');
+  if(result.pots.length>1){
+    if(result.pots.every(p=>p.winnerSeatIndexes.length===1&&p.winnerSeatIndexes[0]===winner))
+      return name+'收下主池和边池。';
+    return result.pots.map(p=>{
+      const title=p.label.startsWith('边池')&&result.pots.length===2?'边池':p.label;
+      return title+(p.winnerSeatIndexes.length===1?'归'+label(p.winnerSeatIndexes[0]!):'由'+split(p)+'平分');
+    }).join('，')+'。';
+  }
   if(pot.eligibleSeatIndexes.length===1) {
     const refund=result.seats.find(s=>s.returned);
     return name+'收池。'+(refund?'未跟注的 '+refund.returned+' 已退回。':'其他人都弃牌了。');
   }
-  const best=result.seats.find(s=>s.seatIndex===winner)?.bestFive;
-  const runners=result.seats.filter(s=>s.seatIndex!==winner&&s.bestFive&&pot.eligibleSeatIndexes.includes(s.seatIndex))
-    .map(s=>evaluateFive(s.bestFive!)).sort((a,b)=>compareHandRanks(b,a));
-  return best && runners[0]?name+'胜。'+difference(evaluateFive(best),runners[0]).reason:name+'收池。';
+  const hands=shownHands(result),best=hands.get(winner);
+  const runner=comparisonSeats(pot,hands)[0];
+  const reason=best&&runner!==undefined?difference(best,hands.get(runner)!).reason:'';
+  if(winners.length>1){
+    const odd=pot.awards.findIndex(n=>n>Math.min(...pot.awards));
+    const extra=odd<0?'':'，'+label(winners[odd]!)+'多得 1 分';
+    return split(pot)+'平分底池'+extra+'。'+(runner===0?reason:'');
+  }
+  return reason?name+'胜。'+reason:name+'收池。';
+}
+
+// Settlement evaluates the board first. With equal ranks, a matching
+// hole card must not displace a community card just before showdown.
+export function currentBest(t:Table) {
+  const {board,holeCards}=t.view;
+  return board.length+holeCards.length>=5?evaluateBest([...board,...holeCards]):null;
 }
 
 export function atThisPoint(t:Table) {
-  const hand=[...t.view.holeCards,...t.view.board];
   const price=t.legal?.call;
-  const current=hand.length>=5?evaluateBest(hand):null;
+  const current=currentBest(t);
   const [a,b]=t.view.holeCards;
   const start=a&&b&&a.rank===b.rank?'两张 '+pip(a.rank)+' · 起手对子':a&&b&&a.suit===b.suit?'两张底牌同花色':'两张底牌';
   return '<section class="rec-pot"><div class="rec-stub">底牌 '+cardFaces(t.view.holeCards)+'</div>'+

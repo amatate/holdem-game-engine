@@ -1,9 +1,15 @@
 /* Theatre. Frame the prop in the exposed part of a landscape rather than
    centring it underneath a tall phone caption. A cut has no game state. */
 .bg-hotel{--scene:url(art/hotel.webp);--x:66%}
+.bg-alley{--scene:url(art/alley.webp);--x:55%;--y:48%}
+.bg-alley .view>.actor.hero-shen{right:25%}
+.bg-alley.focus-phone{--x:75%;--y:55%;--zoom:1.17}
 .bg-side-room{--scene:url(art/side-room.webp);--x:36%}
 .bg-breakfast{--scene:url(art/wonton.webp)}
 .bg-home{--scene:url(art/home.webp);--x:55%}
+.bg-monday{--scene:url(art/monday.webp);--x:48%}
+.bg-monday.focus-hands{--x:44%;--y:63%;--zoom:1.35}
+.bg-monday:is(.focus-phone,.focus-ledger){--x:57%;--y:68%;--zoom:1.25}
 .bg-canteen{--scene:url(art/canteen.webp);--y:75%}
 .bg-cufflinks{--scene:url(art/cufflinks.webp);--x:50%;--y:42%}
 .bg-curtain{--scene:url(art/curtain.webp);--x:50%;--y:46%}
@@ -14,6 +20,10 @@
 .bg-tailor{--scene:url(art/tailor.webp);--x:37%}
 .bg-backstage{--scene:url(art/backstage.webp)}
 .bg-bridge{--scene:url(art/bridge.webp)}
+.bg-upstairs{--scene:url(art/upstairs.webp);--x:46%}
+.bg-upstairs.focus-table{--x:48%;--y:59%;--zoom:1.15}
+.bg-upstairs.focus-door{--x:2%;--y:70%;--zoom:1.28}
+.bg-tray.focus-hands{--scene:url(art/tray.webp);--x:53%;--y:44%;--zoom:1}
 .novel{background-image:none;--wash:#1b12283d}
 .novel::before{
  background:linear-gradient(180deg,#1c103639,transparent 24%,var(--wash) 86%,#0e0e22a0),
@@ -49,6 +59,7 @@
 .actor.atlas.pose-talk img{clip-path:inset(0 33.33335%);transform:translateX(-50%)}
 .view>.actor.pose-close img{scale:1.24;transform-origin:0 21%}
 .view>.actor.hero-kai-shame img{height:125%}
+.view>.actor:is(.hero-dong,.hero-dong-seven) img{height:143%}
 .view .goal{max-width:calc(100% - var(--left) - var(--right));z-index:2}
 .view .read-more{z-index:3}
 .noveltext .dialogue-run{line-height:1.65}
@@ -69,6 +80,7 @@
 .wire-photo .actor img{height:240%}
 .wire-photo .actor.atlas img{top:-30%;height:224%}
 .wire-photo .actor.hero-kai-shame img{height:182%;top:-5%}
+.wire-photo .actor:is(.hero-zhu,.hero-zhu-hurt) img{height:210%;top:-12%}
 .wire-photo .actor:is(.hero-shen,.hero-shen-regret,.hero-shen-smile) img{height:299%}
 .wire-info{display:flex;flex-direction:column;gap:5px;align-items:center;text-align:center}
 .wire-info span{letter-spacing:.17em;color:var(--mint);font-size:14px}

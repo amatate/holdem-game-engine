@@ -110,6 +110,7 @@ it.each([
 ])('整桌没有三种合法应对，绝不判对错 $actions',async({number,actions})=>{
  const r=await play(game('pick-fold',...actions),number);
  expect(r.text).toContain('西裤熨烫');
+ expect(r.text).toContain('三样都能选才算');
  expect(r.text).not.toMatch(/猜错|那么好猜/);
  expect(r.book.notes).toHaveLength(1);
 });

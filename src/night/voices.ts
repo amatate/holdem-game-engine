@@ -3,8 +3,27 @@ import type { PublicGameEvent } from '../core/public-events.js';
 import type { ActionEvidence, PublicOutcome } from '../agents/table-memory.js';
 
 type Action=Extract<PublicGameEvent,{type:'playerActed'}>;
+type Setting={present?:readonly Who[]; fitting?:boolean; sisters?:boolean};
 // The director only receives witnessed actions, never the deck or either player's private read.
 type Pair=readonly [question:string,reply:string];
+// Offered alongside the existing conversation. The person who brought
+// this story to the table may have folded before the question comes up.
+const late:Partial<Record<Who,{street:'turn'|'river';pair:Pair}>>={
+ kai:{street:'turn',pair:['换你叫早，怎么叫？','先生，婚车走了。……醒了吧？']},
+ shen:{street:'river',pair:['拿七的还让来吗？','来啊。坐我对面。坐旁边我骂她还得扭头。']},
+ zhu:{street:'turn',pair:['新娘真跑，你拦吗？','拦一下。得让她换双鞋。车库那坡我摔过。']},
+ lin:{street:'river',pair:['十二条回复你都看了？','第九条你写的“给我添麻烦了”。我看了两遍。']},
+ su:{street:'turn',pair:['您那三回到底找谁？','你。劳驾，这回别给我转了。']},
+};
+export function askedLate(w:Who,spoken?:ReadonlySet<string>){
+ const pair=late[w]?.pair;
+ return !!pair&&!!spoken?.has(pair[1]);
+}
+export function lateQuestion(w:Who,street:string,spoken:ReadonlySet<string>){
+ const subject=late[w];
+ if(!subject||askedLate(w,spoken))return;
+ if(street===subject.street||street==='river')return subject.pair;
+}
 const conversations:Record<Who,Pair[]>={
  kai:[
   ['你赢了请不请宵夜？','请啊，楼下有家免费的。你单位。'],
@@ -81,21 +100,30 @@ const bridge:Pair[]=[
  ['要不咱先回去？','你想走啊？行。你等我拿个东西。'],
  ['明早还打电话吗？','七点。咱俩谁也别装睡。'],
 ];
-const tailoring:Pair[]=[
+const tailoring=(together:boolean):Pair[]=>[
  ['我这领子歪吗？','你把脖子摆正了我看看。嗯，歪。'],
- ['你俩刚才还在吵架呢。','吵完啦。她茶里我还放两颗糖呢。'],
+ together?['你俩刚才还在吵架呢。','吵完啦。她茶里我还放两颗糖呢。']:
+  ['她那杯茶你还留着？','倒了干吗？两块糖呢。'],
  ['帘子上的洞补了吗？','我绣了个八。你下回仔细看。'],
- ['你干吗往桌子底下看？','我踢了她两脚。你脚不疼吧？'],
+ together?['你干吗往桌子底下看？','我踢了她两脚。你脚不疼吧？']:
+  ['椅子给她收了？','别。她包还在底下，进了水又赖我。'],
  ['门怎么关不上？','先管窗吧，雨都飘到我裤腿上了。'],
  ['我要买条领带。','找林岚。她带团去过三十家丝绸厂。'],
 ];
-const meeting:Partial<Record<Who,Pair[]>>={
+const fittingTalk:Pair[]=[
+ ['我这胳膊能弯吗？','弯。线崩了算我的。你别连桌布一块儿拽。'],
+ ['你坐那边看得见票吗？','看得见。你那胳膊往旁边挪挪，我还能看清字。'],
+ ['那粉盒呢？','拿远点了。你一伸手就够着，我量什么呀。'],
+];
+const meeting=(together:boolean):Partial<Record<Who,Pair[]>>=>({
  lin:[
-  ['笔能还我了吗？','不行。还得防她顺走。'],
+  together?['笔能还我了吗？','不行。还得防她顺走。']:
+   ['现在能还我笔了吧？','那你帮我找根皮筋。'],
   ['你头发松了。','那你帮我按住这张纸。'],
   ['跟你妹学的牌？','我教她的。后来她嫌我打得慢。'],
   ['沈霁想要多大的桌子？','六人。她说给我留了个面壁的位。'],
-  ['你看几点了？','你问她。她比咱俩都着急。'],
+  together?['你看几点了？','你问她。她比咱俩都着急。']:
+   ['你一直看门口干吗？','她停车券还在我这儿。'],
   ['你真舍得赢我？','舍得。搬桌子我有的是力气。'],
   ['电扇还要吗？','要。给她店里搬一台。'],
  ],
@@ -105,10 +133,11 @@ const meeting:Partial<Record<Who,Pair[]>>={
   ['周四最晚能待到几点？','十点。收椅子的时候算我的。'],
   ['壶里没水了。','你们酒店。你告诉我干什么？'],
   ['你怕不怕林岚？','我怕她把我车牌发她们导游群。'],
-  ['林岚头上那支笔……','你要笔？我有。蓝的还是黑的？'],
+  together?['林岚头上那支笔……','你要笔？我有。蓝的还是黑的？']:
+   ['林岚把我的笔带走了。','你们前台也有丢东西的时候啊？'],
   ['白衬衫有名字。','我知道。叫顺嘴了，改不过来。'],
  ],
-};
+});
 const warnings:Record<Who,string>={
  kai:'腕子上那点亮光，晃得我直眨眼。',shen:'把袖子再卷一寸。两边都卷。',
  lin:'刚才手腕那一下，你能再来一遍吗？',mo:'袖口卷起来。回头有人找碴，我好替你说话。',
@@ -124,22 +153,34 @@ const afterSwing:Record<Who,[string,string]>={
  zhu:['鞠躬呀，站起来！这边也有观众。','别看我。你看我，我就想给你变回来。'],
  su:['数清楚。少一张也得当面说。','歇一会儿？不用问我，椅子又不收租。']
 };
+const backRow:Pair=['你老看最后一排干吗？','门就在那儿。以前我妈送外卖，进来站两分钟就得走。'];
 const rehearsal:Pair[]=[
- ['你老看最后一排干吗？','门就在那儿。以前我妈送外卖，进来站两分钟就得走。'],
+ backRow,
  ['你给这铃开工资吗？','一晚上十块。它要是敢迟到，明天就换碟子。'],
  ['演出完最想听什么？','“小祝，钱打过去了。”我的要求很低的。'],
 ];
-export function askedAboutBackRow(spoken?:ReadonlySet<string>){return !!spoken?.has(rehearsal[0]![1])}
-export function conversation(w:Who,place:Place,people:Who[],seen:Set<string>,suspicion:number,last:PublicOutcome|null):Pair{
+export function askedAboutBackRow(spoken?:ReadonlySet<string>){return !!spoken?.has(backRow[1])}
+export function isStoryExchange(who:Who,question:string,reply:string):boolean{
+ const extra=late[who]?.pair;
+ if(extra?.[0]===question&&extra[1]===reply)return true;
+ const pair=who==='kai'?oldCard:who==='zhu'?backRow:undefined;
+ return !!pair&&question===pair[0]&&reply===pair[1];
+}
+export function conversation(w:Who,place:Place,people:Who[],seen:Set<string>,suspicion:number,last:PublicOutcome|null,setting:Setting={}):Pair{
+ if(setting.sisters&&w==='lin')return ['你俩小时候也打？','躲被窝里打。她一笑，手电筒就照到天花板上去了。'];
  if(suspicion>=2&&!seen.has(warnings[w]))return ['你看我手干吗？',warnings[w]];
  if(last){
   const reply=afterSwing[w][last.net>0?0:1];
   if(!seen.has(reply))return [last.net>0?'我刚赢了 '+last.net+'，瞧见没？':'刚那把亏了 '+(-last.net)+'……',reply];
  }
+ // A busted seat changes who's in the room, not which table this is.
+ // Keep the local topics, replacing only lines that require a listener.
+ const together=people.every(person=>!setting.present||setting.present.includes(person));
  const local=place==='backstage'&&w==='zhu'?rehearsal:
   place==='bridge'&&w==='kai'?bridge:
-  place==='tailor'&&people.includes('lin')&&w==='shen'?tailoring:
-  place==='side-room'&&people.includes('su')?meeting[w]:undefined;
+  setting.fitting&&w==='shen'?fittingTalk:
+  place==='tailor'&&people.includes('lin')&&w==='shen'?tailoring(together):
+  place==='side-room'&&people.includes('su')&&people.includes('lin')?meeting(together)[w]:undefined;
  const options=local??conversations[w];
  return options.find(([,reply])=>!seen.has(reply))??options[0]!;
 }
@@ -186,7 +227,19 @@ const laterGestures:Partial<Record<Who,string[]>>={
   '林岚把椅子往你这边挪了点。'
  ],
 };
-const release:Record<Who,string>={kai:'全下。哎，我钥匙呢？',mo:'都在这儿了。',shen:'……就这么多。',lin:'全下。看清了？',su:'全在里面。',zhu:'好了，空手给你们看。'};
+const fittingGestures=[
+ '沈霁伸手要替你捋袖口，半路拐了个弯，去拿铅笔。',
+ '沈霁把粉盒又往远处推了一指。',
+ '沈霁把软尺绕回手上，留了个头给你。',
+];
+const release:Record<Who,[words:string,move:boolean]>={
+ kai:['阿凯把钥匙往兜里一塞，腾出两只手推筹码。',true],
+ mo:['都在这儿了。',false],
+ shen:['沈霁把最后一枚推过去，又伸手把它摆正。',true],
+ lin:['全下。你慢慢数。',false],
+ su:['苏蔓松开手，等那枚筹码自己躺倒。',true],
+ zhu:['好啦。两只手都空了。',false],
+};
 const returnLines:Partial<Record<Who,Record<'fold'|'raise'|'call'|'other',string>>>={
  kai:{
   fold:'那天在楼上你净扔。今儿也行。',raise:'那晚你加我，我腿都抖。真没骗你。',
@@ -205,7 +258,7 @@ const returnLines:Partial<Record<Who,Record<'fold'|'raise'|'call'|'other',string
   call:'在店里你肯跟。今天还肯吗？',other:'上回桌子矮。今天腿伸得开了吧。'
  },
  su:{
-  fold:'南桥那几手，你牌倒是扔得干脆。',raise:'昨晚你往里加的时候，阿凯老看我。',
+  fold:'南桥那几手，你牌倒是扔得干脆。',raise:'昨晚你往里加那一下，我还以为你赶着下楼呢。',
   call:'昨晚你跟过。今天又不花钱，别紧张。',other:'南桥那把椅子修了。省了两张名片。'
  },
 };
@@ -217,7 +270,7 @@ const noticed:Record<Who,[string,string,string]>={
  zhu:['再弃两手，我教你拿牌打水漂。','又加？演出都该加场了。','你亮那手高牌时，我差点给你鼓掌。'],
  su:['你扔得干脆。阿凯倒是没说错。','好，刚才你也往里添过。','你亮出来的高牌，我还以为看错了。']
 };
-export type Cue={
+export type Cue=Setting & {
  w:Who; place:Place; seen:Set<string>; first:boolean; prior:ActionEvidence; history:ActionEvidence;
  acted:Action|undefined; heroRaised:boolean; raisedTwice:boolean; bareHighCard:boolean;
 };
@@ -230,7 +283,12 @@ export function reaction(c:Cue):Beat|null{
  }
  // An all-in supersedes small talk; the presenter never sends unseen cards or
  // a future street. A check from the last street is no longer a live remark.
- if(acted?.allIn)return speak(release[w]);
+ if(acted?.allIn&&(acted.kind==='bet'||acted.kind==='raise'))return speak(...release[w]);
+ if(c.sisters&&w==='lin'&&acted){
+  if(acted.kind==='bet')return speak('我下 '+acted.betTo+'。小冬，嘴别动。');
+  if(acted.kind==='raise')return speak('加到 '+acted.betTo+'。你别替他数啊。');
+  if(acted.kind==='check')return speak('我过。发牌的，坐我看得见的地方。');
+ }
  if(first&&prior.hands){
   const kind=prior.folds>=2&&prior.folds===prior.hands?'fold':prior.raises?'raise':prior.calls?'call':'other';
   const hello=speak(returnLines[w]?.[kind]);
@@ -246,9 +304,20 @@ export function reaction(c:Cue):Beat|null{
   if(remark)return remark;
  }
  if(!first)return null;
- const later=w==='kai'?c.place==='bridge':w==='shen'?prior.hands>0:c.place==='side-room';
- const gesture=later?laterGestures[w]?.find(x=>!seen.has(x)):undefined;
+ const later=w==='kai'?c.place==='bridge':w==='shen'?c.place==='tailor'&&c.present?.includes('lin'):c.place==='side-room';
+ const gestures=w==='shen'&&c.fitting?fittingGestures:later?laterGestures[w]:undefined;
+ const gesture=gestures?.find(x=>!seen.has(x));
  return speak(gesture??moods[w].find(x=>!seen.has(x)),true);
+}
+
+// A silent cutaway is specific to the room. It never advances a conversation
+// or suggests that a player checked, folded, or knows somebody else's cards.
+export function quietGesture(place:Place,who:Who,other:Who):Beat|null{
+ const words=place==='tailor'&&who==='lin'&&other==='shen'?'林岚用小指拦住滚向桌缝的硬币。':
+  place==='bridge'&&who==='su'&&other==='kai'?'苏蔓翻开登记本，拇指压住空白的那一栏。':
+  place==='side-room'&&who==='su'&&other==='lin'?'苏蔓伸手找笔，看到林岚的发髻，又缩了回去。':
+  place==='side-room'&&who==='lin'&&other==='su'?'林岚把头发里的笔转了半圈，一绺头发散了下来。':'';
+ return words?{who,move:true,words}:null;
 }
 
 const witnesses:Record<Who,[string,string,string]>={

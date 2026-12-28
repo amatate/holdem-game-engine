@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { felt } from '../../src/night/felt.js';
 import { atThisPoint } from '../../src/night/showdown.js';
 import { open } from '../../src/night/session.js';
-import { allInText, betSizes, callLimit } from '../../src/night/wager.js';
+import { sit } from '../../src/night/table.js';
+import { newBook } from '../../src/night/model.js';
+import { allInText, betSizes, callLimit, raisePrice, uncalledFloor } from '../../src/night/wager.js';
 
 async function table(seed:string,moves=''){
  const run=await open({schema:'white-shirt/2',label:'约好叫早',seed,
@@ -54,5 +56,45 @@ describe('按真实还需投入的数额下注',()=>{
   const choice=callLimit({...t,view:{...t.view,seats:[...t.view.seats,{...t.view.seats[0]!,seatIndex:2,stack:200}]}});
   expect(choice).toContain('超过你投入的部分，你不能争');
   expect(choice).not.toContain('退还');
+ });
+ it('第四手大筹码推到 184，指出至少退回 168 并核实跟注后的结算',async()=>{
+  const {t,run}=await table('seat-65','raise:12 call check check check next raise:15 call check check check next raise:11 call allIn next');
+  expect(t.view.handNumber).toBe(4);
+  expect(t.legal!.raiseTo!.max).toBe(184);
+  expect(uncalledFloor(t,16)).toBe(0);
+  expect(raisePrice(t,16)).not.toContain('退回');
+  expect(raisePrice(t,17)).toContain('至少退回 1，');
+  expect(raisePrice(t,184)).toContain('再投 182　·　暂余 0。至少退回 168，本手最多输 16。');
+  expect(allInText(t,'raise:184')).toContain('至少退回 168，本手最多输 16。');
+  await run.step('raise:184');
+  const {page}=run.snapshot();
+  if(page.kind!=='table')throw Error('expected result');
+  expect(page.result!.seats[0]).toMatchObject({returned:168,net:-16});
+  expect(page.result!.pots[0]!.amount).toBe(32);
+ });
+ it('前轮已投入不漏算，已弃玩家只计池里的钱，全下玩家不能再补',async()=>{
+  const {t}=await table('round9-min-041','raise:4');
+  const [h,op]=t.view.seats;
+  const other={...op!,seatIndex:2,committedHand:14,committedStreet:10,stack:160};
+  const next=(status:typeof other.status)=>({...t,view:{...t.view,seats:[
+   h!,{...op!,status:'active' as const,committedStreet:5,committedHand:9,stack:3},
+   {...other,status,stack:status==='all-in'?0:other.stack}]}});
+  expect(uncalledFloor(next('active'),96)).toBe(0);
+  expect(uncalledFloor(next('folded'),96)).toBe(86);
+  expect(raisePrice(next('all-in'),96)).toContain('本手最多输 14');
+ });
+ it('三人桌已有一人弃牌，短码跟到底仍计入弃牌留下的筹码',async()=>{
+  const game=sit(newBook(),'seat-1',new Map(),{title:'南桥 · 靠门的椅子',people:['su','kai'],limit:8,cash:true});
+  let next=await game.next();
+  for(const key of 'raise:210 next raise:214 next raise:224 call next raise:26'.split(' '))next=await game.next(key);
+  if(next.done||next.value.kind!=='table')throw Error('expected a live table');
+  const t=next.value;
+  expect(t.view.seats[1]).toMatchObject({status:'folded',committedHand:2});
+  expect(callLimit(t)).toContain('补 12 只能到 38。多出的 42 退还对方。你可争 78。');
+  expect(allInText(t,'call')).toContain(callLimit(t));
+  const end=await game.next('call');
+  if(end.done||end.value.kind!=='table')throw Error('expected result');
+  expect(end.value.result!.seats[2]!.returned).toBe(42);
+  expect(end.value.result!.pots.map(p=>p.amount)).toEqual([78]);
  });
 });

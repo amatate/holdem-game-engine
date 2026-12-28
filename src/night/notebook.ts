@@ -1,5 +1,6 @@
 import type { MemoryPage } from './journal.js';
 import { categories, names, roads, type Who } from './model.js';
+import { isStoryExchange } from './voices.js';
 
 type Hand = Extract<MemoryPage, {type:'hand'}>;
 type Move = NonNullable<Hand['moves']>[number];
@@ -97,7 +98,11 @@ export function memoriesOf(who:Who,pages:readonly MemoryPage[]):readonly Memory[
     const play=exchange(hand.moves??[],seat,name);
     for(const b of beats){
       if(b.move)add('gesture',3,b.words);
-      else if(b.question)add('question',10,(/[？?]$/.test(b.question)?'你问'+name:'你对'+name+'说')+'「'+b.question+'」',b.words);
+      else if(b.question){
+        // Keep the player's actual exchange ahead of a greeting on the same hand.
+        const priority=isStoryExchange(who,b.question,b.words)?12:10;
+        add('question',priority,(/[？?]$/.test(b.question)?'你问'+name:'你对'+name+'说')+'「'+b.question+'」',b.words);
+      }
       else if(b.recalls)add('recall',11,result??play?.line??name+'提起了先前的事。',b.words);
       else add('speech',1,name+'在桌边说过',b.words);
     }
@@ -110,9 +115,11 @@ export function memoriesOf(who:Who,pages:readonly MemoryPage[]):readonly Memory[
   candidates.sort((a,b)=>b.priority-a.priority||b.memory.at-a.memory.at);
   const picked:Memory[]=[], seen=new Set<string>(), kinds=new Set<Moment['kind']>();
   for(const distinct of [true,false]){
-    for(const {kind,memory:m} of candidates){
+    for(const {kind,memory:m,priority} of candidates){
       if(picked.length===4)break;
-      if(distinct&&(kinds.has(kind)||kind==='speech'))continue;
+      // An earlier question with a later payoff must survive even if
+      // another table has supplied a second story question since.
+      if(distinct&&((kinds.has(kind)&&priority<12)||kind==='speech'))continue;
       if(picked.some(p=>p.at===m.at))continue;
       if(seen.has(m.line)&&!m.quote)continue;
       if(m.quote&&seen.has(m.quote))continue;

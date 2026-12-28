@@ -1,4 +1,8 @@
-import { nameOf, type Direction, type Scene, type Who } from './model.js';
+import { nameOf, type Book, type Direction, type Scene, type Who } from './model.js';
+
+export function setting(book:Pick<Book,'place'|'night'>){
+ return book.place==='bridge'&&book.night===5?'upstairs':book.place;
+}
 
 // The person we see, the one we hear and the one a choice is about are
 // independent. Only a known, speaking cast member can open a profile.

@@ -18,7 +18,7 @@
  color:#f9ebdc;padding:0 max(var(--ft-rail),env(safe-area-inset-right)) 0 max(var(--ft-rail),env(safe-area-inset-left));
  background:#191529cc;border-bottom:1px solid #eeb9674f;font-size:13px;letter-spacing:.3px;font-weight:600}
 .nt-felt .ft-hud b{color:var(--ft-gold);font-size:14px;letter-spacing:2px}
-.nt-felt .ft-hud span:last-child{text-align:right}
+.nt-felt .ft-hud span:last-child{text-align:right;white-space:nowrap}
 .nt-felt .ft-rivals{display:flex;justify-content:center;position:relative;flex:1;gap:clamp(8px,5vw,88px);padding:0 9px;align-items:stretch}
 .nt-felt .ft-seat{
  min-width:0;max-width:262px;min-height:0;position:relative;flex:1;height:auto;
@@ -104,6 +104,9 @@
 .nt-felt .ft-highlight{outline:2px solid #f2cb6e;outline-offset:1px;transform:translateY(-3px)}
 .nt-felt .ft-pocket{--ft-size:clamp(20px,5.7vw,27px);gap:2px}
 .nt-felt .ft-pocket:empty{display:none}
+.nt-felt.ft-blue .ft-back{
+ background:repeating-linear-gradient(45deg,#3359a5 0 2px,transparent 2px 6px),repeating-linear-gradient(-45deg,#759fe0 0 2px,#173874 2px 6px);
+ box-shadow:inset 0 0 0 2px #fff6d7,0 0 0 1px #182452,1px 2px #0f1023}
 .nt-felt .ft-back+.ft-back{margin-left:-10px;transform:rotate(8deg)}
 .nt-felt .ft-hero{display:flex;gap:clamp(12px,4vw,25px);align-items:center;justify-content:center;width:100%;padding-bottom:clamp(14px,2.4dvh,25px)}
 .nt-felt .ft-pair{--ft-size:var(--ft-me);gap:5px}
@@ -119,14 +122,26 @@
 .nt-felt .ft-tools,.nt-felt .ft-acts,.nt-felt .ft-progress{display:flex;align-items:center;gap:5px;width:min(100%,610px);margin:0 auto}
 .nt-felt .ft-tools{justify-content:flex-end;color:#ead9e3}
 .nt-felt .ft-text{margin-right:auto;min-width:0;font-size:14px}
-.nt-felt .ft-progress{width:100%;flex-direction:row;justify-content:space-between;gap:10px;padding-inline:max(16px,calc((100% - 560px)/2))}
-.nt-felt .ft-progress .ft-text{font-size:17px;color:var(--ft-gold)}
+.nt-felt .ft-progress{width:100%;justify-content:center;gap:5px;padding-inline:max(12px,calc((100% - 560px)/2))}
+.nt-felt .ft-progress .ft-text{font-size:16px;color:var(--ft-gold);margin:0;text-align:center;line-height:1.25}
+.ft-transport{display:flex;width:100%;gap:8px}
+.ft-transport button{flex:1;min-width:0;padding:5px 0;font-size:15px;line-height:1}
+.ft-transport button.quiet{border-color:#79614b}
+.ft-transport button:disabled{opacity:.45}
+@media(max-height:360px),(max-width:350px){
+ .nt-felt .ft-progress .ft-text{font-size:14px}
+ .ft-transport{gap:5px}
+ .ft-transport button{font-size:14px}
+}
 .nt-felt .ft-tools button{padding:0 7px;min-height:44px;min-width:44px;font-size:14px;line-height:1;flex:none;white-space:nowrap}
 .nt-felt .ft-tools .ft-magic{color:#feb8d6}.nt-felt .ft-tools .ft-spent{color:#bbaec4}
 .nt-felt .ft-tools .ft-guide{font:900 18px/1 Georgia,serif;color:var(--ft-gold)}
+.nt-felt .ft-tools .ft-count{color:var(--mint);font-weight:bold}
 .nt-felt .ft-acts{gap:9px;padding:2px 0}
 .nt-felt .ft-acts button{flex:1;min-width:0;min-height:48px;padding:0 4px;font-size:16px;white-space:nowrap}
 .nt-felt .ft-acts button.gold{flex:1.3}
+.nt-felt .ft-acts .ft-box{color:#bef2d5;background:#244042;border-color:#89b99f}
+.nt-felt .ft-box::after{content:' ›'}
 .nt-felt .ft-acts button.ft-raise{background:#376963;color:#ebfbdf;border-color:#88c9ad}
 .nt-felt .ft-acts button.ft-fold{color:#ecdbe6}
 .nt-felt .ft-secret{color:#ffc8e1;text-align:center;font-size:13px;line-height:1.5;padding:2px 0}
@@ -254,6 +269,8 @@
 .nt-felt .ft-pocket .ft-card b{left:8%;top:4%;font-size:.59em}
 .nt-felt .ft-pocket .ft-card.ft-ten b{font-size:.51em}
 .nt-felt .ft-pocket .ft-card span{bottom:2%;right:11%;font-size:.76em}
+.nt-felt .ft-tools .ft-new-topic{position:relative;color:#93f3d5}
+.nt-felt .ft-new-topic::after{content:"";position:absolute;top:5px;right:1px;width:5px;height:5px;transform:rotate(45deg);background:currentColor}
 .nt-felt .ft-seat:disabled{-webkit-text-fill-color:currentColor}
 @media(max-width:365px),(orientation:landscape) and (max-height:460px) and (max-width:660px){
  .nt-felt .ft-pocket:not(:has(.ft-back)){gap:2px;--ft-size:20px}

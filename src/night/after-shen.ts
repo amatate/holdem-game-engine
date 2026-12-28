@@ -123,7 +123,7 @@ export async function* afterShen(b:Book,seed:string,memo:Memory,context:Context)
  b.goal='试试改好的衬衫';
  if(!reply){
   yield* say({focus:'cuff',prop:'ticket-back'},'','沈霁把票摊在柜台上，指指露出来那面。「西裤熨烫」，日期是三年前。\n\n“还留着呢。这人走的时候没拿裤子。”\n“他穿什么走的？”');
-  yield* say({focus:'table',pose:'quiet'},'shen','……我明天得问问我妈。');
+  yield* say({focus:'table',pose:'quiet'},'shen','……我明天得问问我妈。\n\n哎，先别翻。说好了，三样都能选才算。票搁我这儿，下回接着来。');
  }else{
   const {hand,street,price,opening,kind,paid,to}=reply;
   const record='第 '+hand+' 手 · '+roads[street]+'，你'+(opening?'下注 ':'加到 ')+price+'，沈霁'+

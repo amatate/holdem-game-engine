@@ -28,7 +28,7 @@ async function walk(route:Route){
    await game.step(key);
    continue;
   }
-  const day=book.epilogue?8:book.night;
+  const day=book.extra==='seven'?9:book.epilogue?8:book.night;
   const key=accepts(p,'alone')?(missed?'shen':backstage||decline?'kai':'zhu'):
     route==='early'&&accepts(p,'terms')?'terms':
     route==='early'&&accepts(p,'copy')?'kai':
@@ -51,7 +51,9 @@ async function walk(route:Route){
   if(p.speaker.endsWith('语音'))expect(blocking(p).channel).toBe('voice');
   if(!p.face)expect(paragraphs(p).every(row=>!row.who)).toBe(true);
   if(!key){
-   expect(p.end).toBeTruthy();
+   expect(p.end).toBe('七');
+   expect(scenes.find(s=>s.key==='extra-seven')).toMatchObject({day:8,page:{end:expect.any(String)}});
+   expect(scenes.find(s=>s.day===9)?.page.text).toContain('栏杆');
    expect(book.lines).toEqual(lines);
    const choices=journal.snapshot({page:p,book}).filter(entry=>entry.type==='choice');
    expect(choices.map(c=>[c.at,c.day,c.who,c.text,c.reply])).toEqual(
